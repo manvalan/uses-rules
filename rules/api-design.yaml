@@ -1,0 +1,71 @@
+# Measured rules from the API design principles (principles/api-design.yaml).
+# They catch the parts of the principles that a static analysis can see;
+# the rest is checked by agents and reviewers through the principles.
+ruleset: api-design
+title: API design
+version: 1.0.0
+source: "USES API design principles (principles/api-design.yaml)"
+rules:
+  - id: AD-001
+    name: no-swallowed-errors
+    title: No error silently swallowed
+    scope: function
+    metric: swallowed_errors
+    operator: "=="
+    threshold: 0
+    severity: warning
+    languages: [python, cpp]
+    source: "API design principles - API-010 Error handling is part of the contract"
+    rationale: >
+      An except or catch block that does nothing (pass, ..., continue or
+      an empty body) hides the failure from the caller, who then cannot
+      tell success from failure. Handle the error, translate it into an
+      error of the contract or let it propagate.
+
+  - id: AD-002
+    name: command-query-separation
+    title: A method either changes state or returns a value
+    scope: function
+    metric: mixes_command_and_query
+    operator: "=="
+    threshold: false
+    severity: warning
+    languages: [python]
+    source: "API design principles - API-006 Command Query Separation; Bertrand Meyer"
+    rationale: >
+      A method that assigns or deletes attributes of self and also
+      returns a value mixes a command with a query: callers cannot ask
+      without changing state. Fluent methods that return self and special
+      (dunder) methods are not counted.
+
+  - id: AD-003
+    name: no-global-state
+    title: No hidden global state
+    scope: function
+    metric: global_statements
+    operator: "=="
+    threshold: 0
+    severity: warning
+    languages: [python]
+    source: "API design principles - API-009 Explicit dependencies"
+    rationale: >
+      A `global` statement makes a function depend on, and change, state
+      that its signature does not show. Pass the dependency in or keep the
+      state in an object.
+
+  - id: AD-004
+    name: no-generic-names
+    title: No generic operation names (process, execute, handle...)
+    scope: function
+    metric: generic_name
+    operator: "=="
+    threshold: false
+    severity: info
+    applies_to: public
+    source: "API design principles - API-007 Explicit and consistent names"
+    rationale: >
+      A name made only of generic verbs and nouns (process, execute,
+      handle, run, do, perform, manage; data, item, info, value...) does
+      not say what the operation does. Name the effect instead:
+      apply_discounts, not process_data. Overrides imposed by a framework
+      may be suppressed with a reason.

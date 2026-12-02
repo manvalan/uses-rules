@@ -13,6 +13,8 @@ discussed in code review and versioned like code.
 |---|---|
 | `rules/ctfiyh.yaml` | Rules from *Code That Fits in Your Head* (Mark Seemann): rule of seven, 80/24 rule, activated objects, nesting |
 | `rules/clean-code.yaml` | Rules from *Clean Code* (Robert C. Martin), PEP 8 and PEP 257 |
+| `rules/api-design.yaml` | Four measured rules from the API design standard: swallowed errors, command/query mixing, global state, generic names |
+| `principles/api-design.yaml` | 15 API design principles (API-001 to API-015) with the mandatory pre-approval review of every new or changed API |
 | `principles/design.yaml` | 27 design principles from The Pragmatic Programmer, Clean Code, Clean Architecture, Refactoring, Working Effectively with Legacy Code and Code That Fits in Your Head |
 | `certification.yaml` | Scoring and stamp levels (Gold, Silver, Bronze) |
 | `schema/*.schema.json` | JSON schemas for rulesets and principles, also useful for editor completion |
@@ -43,6 +45,10 @@ discussed in code review and versioned like code.
 | CC-010 | file | no TODO / FIXME / XXX | info |
 | CC-011 | method | no duplicated function bodies (DRY) | warning |
 | CC-012 | file | no commented-out code | info |
+| AD-001 | method | no swallowed errors (empty except / catch) | warning |
+| AD-002 | method | no command/query mixing (Python methods) | warning |
+| AD-003 | method | no `global` statement (Python) | warning |
+| AD-004 | method | no generic public names (process, execute, handle...) | info |
 
 ## Design principles
 
@@ -143,6 +149,23 @@ them and examples.
 [lizard](https://github.com/terryyin/lizard): C, C++, C#, Java, JavaScript,
 TypeScript, Go, Rust, Kotlin, Swift, PHP, Ruby, Scala, Lua and more. Python
 is analysed through its AST, which gives more precise metrics.
+
+## API design principles
+
+`principles/api-design.yaml` holds the 15 API design principles
+(responsibility, explicit contract, meaningful types, poka-yoke,
+encapsulation, command query separation, names, small APIs, explicit
+dependencies, errors, controlled state, compatibility, testability,
+documentation, evolution without coupling). Every new or changed API is
+reviewed against the 15 check questions before it is approved; an API
+that fails an essential check is redesigned first. `rules/api-design.yaml`
+measures the parts a static analysis can see (AD-001 to AD-004); agents
+answer the other questions themselves and report them.
+
+Adding these rules does not change existing projects: builds only run
+`uses-certifier check` against the committed certificate. The new rules
+apply the next time a project runs `fetch-rules` and `certify`; pin
+`--ref <tag>` to stay on a version.
 
 ## Stamp levels
 

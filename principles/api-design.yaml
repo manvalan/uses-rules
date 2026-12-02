@@ -1,0 +1,308 @@
+# API design principles: an architectural standard for every API, public
+# interface or module boundary of a project.
+# Agents and reviewers answer every check question for each new or changed
+# API (the mandatory review before approval). An API that fails an
+# essential check is redesigned before it is approved. `measured_by` lists
+# the rules in rules/ that measure part of a principle.
+set: api-design
+title: API design principles
+version: 1.0.0
+source: >
+  USES architectural standard for API design (2026), building on Robert C.
+  Martin, Clean Code and Clean Architecture; Mark Seemann, Code That Fits
+  in Your Head; Bertrand Meyer, Object-Oriented Software Construction
+  (design by contract); Shigeo Shingo, poka-yoke
+summary: >
+  An API is not just a set of functions reachable from outside: it is an
+  architectural contract between parts of a system. It makes
+  responsibilities explicit, protects invariants, prevents errors, hides
+  internal complexity and lets components evolve independently. A good
+  API makes the right thing easy, the wrong thing hard and change cheap.
+categories:
+  api-structure: API design - responsibility and contract
+  api-safety: API design - safety and state
+  api-evolution: API design - evolution, tests and documentation
+principles:
+  # --------------------------------------------- responsibility and contract
+  - id: API-001
+    name: single-responsibility-api
+    category: api-structure
+    title: A single, well-defined responsibility
+    measured_by: [CTF-008, CC-007]
+    summary: >
+      Every API has a precise, recognisable purpose. An interface stands
+      for one responsibility, not for the whole implementation of the
+      system.
+    apply:
+      - Expose only operations consistent with the responsibility of the
+        component.
+      - Do not pile heterogeneous features into one interface.
+      - Do not duplicate responsibilities already assigned to other
+        components.
+      - Do not turn an API into a container for logic that belongs to
+        other layers.
+    check: Does the API have a precise responsibility?
+    example:
+      avoid: "class OrderApi: place(), refund(), send_email(), export_csv(), migrate_db()"
+      prefer: "class OrderBook: place(), cancel()  # mail, export and migration live elsewhere"
+
+  - id: API-002
+    name: explicit-contract
+    category: api-structure
+    title: An explicit contract
+    measured_by: [CC-003, CC-004]
+    summary: >
+      Every API states its required inputs, produced outputs,
+      preconditions, postconditions, side effects, possible errors and
+      guaranteed invariants. Its behaviour is understandable without
+      reading the implementation.
+    apply:
+      - Declare inputs and outputs with types and names a caller can trust.
+      - Write preconditions, postconditions and invariants in the
+        signature, the types or the docstring; enforce them in code.
+      - Name every side effect (I/O, state change, notification).
+      - List the errors the caller can receive.
+    check: Is the contract explicit, and can the API be understood without reading the implementation?
+
+  - id: API-003
+    name: meaningful-types
+    category: api-structure
+    title: Meaningful types
+    summary: >
+      Types represent the concepts of the domain, so that the type system
+      itself prevents wrong uses of the API.
+    apply:
+      - Prefer specific types to generic strings and numbers.
+      - Avoid ambiguous parameters.
+      - Distinguish different concepts even when they share a
+        representation (an order id is not a customer id).
+      - Represent the valid states explicitly.
+      - Avoid special values and implicit conventions (-1, "", None as
+        "not found").
+    check: Do the types represent the concepts correctly?
+    example:
+      avoid: "def transfer(src: str, dst: str, amount: float, currency: str)"
+      prefer: "def transfer(src: AccountId, dst: AccountId, amount: Money)"
+
+  - id: API-004
+    name: poka-yoke
+    category: api-structure
+    title: Poka-yoke - prevent errors
+    measured_by: [CC-002]
+    summary: >
+      Design the API so that it is hard to use wrongly. Correctness must
+      not depend only on the attention of the programmer.
+    apply:
+      - Make the necessary parameters mandatory.
+      - Validate inputs at the boundary.
+      - Make incompatible combinations of parameters impossible.
+      - Protect invariants and avoid incomplete or inconsistent states.
+      - Detect errors as early as possible.
+    check: Is it hard to use the API wrongly, and does it protect its invariants?
+    example:
+      avoid: "Report(); report.set_period(p); report.render()  # render before set_period fails late"
+      prefer: "Report(period).render()  # a Report cannot exist without its period"
+
+  - id: API-005
+    name: encapsulation
+    category: api-structure
+    title: Encapsulation
+    summary: >
+      Hide the internal details of the implementation. The API exposes
+      behaviour, not the internal organisation of the code.
+    apply:
+      - Do not expose internal structures that callers do not need.
+      - Do not allow direct changes to internal state; expose controlled
+        operations instead.
+      - Protect the invariants of the component.
+      - Allow internal changes without forcing callers to change.
+    check: Does the API hide its internal details?
+    example:
+      avoid: "cart.items.append(item); cart.total += item.price"
+      prefer: "cart.add(item)  # the cart keeps items and total consistent"
+
+  - id: API-006
+    name: api-command-query-separation
+    category: api-structure
+    title: Command Query Separation
+    measured_by: [AD-002]
+    summary: >
+      A command changes state or produces an observable effect; a query
+      returns information without changing observable state. Do not mix
+      reading and changing in the same operation. Prefer queries where
+      possible: they are easier to understand, verify and reuse.
+    apply:
+      - Commands return nothing (or only a status the caller must handle).
+      - Queries have no observable side effects.
+      - When one call must do both (an atomic pop, an id allocator),
+        name it so the caller sees both effects and document why.
+    check: Does the API separate commands from queries?
+    example:
+      avoid: "def next_id(self): self.counter += 1; return self.counter"
+      prefer: "def advance(self): self.counter += 1  +  def current_id(self): return self.counter"
+
+  - id: API-007
+    name: explicit-consistent-names
+    category: api-structure
+    title: Explicit and consistent names
+    measured_by: [AD-004]
+    summary: >
+      Names communicate the intent of the operation and describe what it
+      really does.
+    apply:
+      - Use consistent terminology across the whole project.
+      - Avoid unnecessary abbreviations.
+      - Avoid generic names such as Process, Execute or Handle when they
+        do not explain the behaviour.
+      - Distinguish different operations clearly.
+      - Do not let the same term mean different things in different
+        components.
+    check: Are the names clear, and does each one describe what the operation really does?
+    example:
+      avoid: "def process(data): ..."
+      prefer: "def apply_discounts(order): ..."
+
+  - id: API-008
+    name: small-specialised-apis
+    category: api-structure
+    title: Small, specialised APIs
+    measured_by: [CC-002, CTF-006, CTF-008]
+    summary: >
+      Prefer essential, focused interfaces. The simplicity of the interface
+      reduces the complexity of using it.
+    apply:
+      - Expose only the operations that are needed.
+      - Avoid unused or redundant methods.
+      - Do not add speculative features.
+      - Avoid boolean parameters that radically change the behaviour.
+      - Do not build universal APIs where specialised interfaces fit
+        better.
+    check: Does the API expose only what its callers need?
+    example:
+      avoid: "def export(data, as_csv=False, compress=True, dry_run=False)"
+      prefer: "def export_csv(rows)  +  def export_json(rows)"
+
+  # ------------------------------------------------------ safety and state
+  - id: API-009
+    name: explicit-dependencies
+    category: api-safety
+    title: Explicit dependencies
+    measured_by: [AD-003]
+    summary: >
+      Dependencies are visible and controllable. A component depends only
+      on what it really needs.
+    apply:
+      - Declare the dependencies a component needs (constructor or
+        parameters).
+      - Avoid hidden global access (global variables, singletons, ambient
+        configuration).
+      - Avoid circular dependencies.
+      - Do not force the caller to know irrelevant internal details.
+      - Prefer dependency injection where appropriate.
+    check: Are the dependencies explicit?
+    example:
+      avoid: "def save(order): DB.connection().insert(order)  # global DB"
+      prefer: "def save(order, repository): repository.add(order)"
+
+  - id: API-010
+    name: errors-in-the-contract
+    category: api-safety
+    title: Error handling is part of the contract
+    measured_by: [AD-001, CC-005]
+    summary: >
+      The caller can always tell success, failure and (when allowed)
+      partial results apart.
+    apply:
+      - Define which errors can occur.
+      - Distinguish invalid input, operational errors and exceptional
+        conditions.
+      - Never hide errors (no empty catch or except blocks).
+      - Never return an apparently valid result after a failure.
+      - Give enough information to diagnose the problem.
+      - Avoid ambiguous error codes.
+    check: Are errors handled clearly, and can the caller tell success from failure?
+    example:
+      avoid: "try: return load(path)\nexcept OSError: return []"
+      prefer: "try: return load(path)\nexcept OSError as exc: raise ConfigUnreadable(path) from exc"
+
+  - id: API-011
+    name: controlled-state
+    category: api-safety
+    title: Controlled state and mutability
+    summary: >
+      It is clear who owns and who changes the state. State management is
+      predictable.
+    apply:
+      - Avoid hidden mutations (of arguments, globals or shared objects).
+      - Prefer immutable objects where appropriate.
+      - Limit the sharing of mutable state.
+      - Define the concurrency conditions when they matter.
+      - Do not let callers change data that must be protected (return
+        copies or read-only views).
+    check: Is the state controlled, with no hidden mutations?
+    example:
+      avoid: "def normalise(rows): rows.sort(); return rows  # mutates the caller's list"
+      prefer: "def normalised(rows): return sorted(rows)"
+
+  # ---------------------------------- evolution, tests and documentation
+  - id: API-012
+    name: stability-compatibility
+    category: api-evolution
+    title: Stability and compatibility
+    summary: >
+      APIs are contracts between components and evolve with care. A change
+      to an API considers every one of its users.
+    apply:
+      - Avoid unnecessary incompatible changes.
+      - Assess the impact on callers before changing an interface.
+      - Prefer additive evolution.
+      - Define a deprecation strategy, and version the API when the
+        context requires it.
+      - Do not keep artificial compatibility when it blocks a necessary
+        fix; document and manage the migration instead.
+    check: Can the interface evolve without breaking its callers unnecessarily?
+
+  - id: API-013
+    name: testable-api
+    category: api-evolution
+    title: Testability
+    summary: >
+      An API can be verified independently of its implementation. Tests
+      also document real examples of correct use.
+    apply:
+      - Test the contract, valid and invalid inputs, results, side
+        effects, invariants and edge cases.
+      - Add compatibility tests when the API has external callers.
+      - Write tests through the public interface, not its internals.
+    check: Can the API be tested independently of its implementation?
+
+  - id: API-014
+    name: code-first-documentation
+    category: api-evolution
+    title: Documentation and communication
+    measured_by: [CC-003, CC-004]
+    summary: >
+      The first documentation of an API is the code itself. In order of
+      priority: meaningful types, explicit names, contracts, example
+      tests, comments, general documentation.
+    apply:
+      - Use comments for motivations, constraints and non-obvious
+        decisions, not to repeat the code.
+      - Keep the documentation consistent with the actual behaviour.
+    check: Is the API understandable without reading the implementation, and is its documentation current?
+
+  - id: API-015
+    name: evolution-without-coupling
+    category: api-evolution
+    title: Evolution without coupling
+    summary: >
+      An API lets its component evolve without spreading unnecessary
+      changes through the project. The goal is to lower the cost of future
+      changes.
+    apply:
+      - Before introducing an interface, weigh the number and nature of
+        its callers and the dependencies it creates.
+      - Keep the implementation replaceable.
+      - Consider the impact of future changes and the responsibilities
+        that would become hard to separate.
+    check: Does the API introduce unjustified complexity or coupling?
