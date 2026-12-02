@@ -45,10 +45,35 @@ discussed in code review and versioned like code.
 | CC-010 | file | no TODO / FIXME / XXX | info |
 | CC-011 | method | no duplicated function bodies (DRY) | warning |
 | CC-012 | file | no commented-out code | info |
+| CC-013 | method | no magic numbers (literals other than 0, 1, 2) | error |
+| CC-014 | file | numeric constants only in constants files | error |
 | AD-001 | method | no swallowed errors (empty except / catch) | warning |
 | AD-002 | method | no command/query mixing (Python methods) | warning |
 | AD-003 | method | no `global` statement (Python) | warning |
 | AD-004 | method | no generic public names (process, execute, handle...) | info |
+
+### Magic numbers (CC-013, CC-014)
+
+Numbers never appear bare in the sources: every value gets a name and
+lives in a constants or coefficients file, grouped by topic as the author
+sees fit (`astro_coefficients.hpp`, `limits.py`).
+
+- Exempt values: 0, 1 and 2 in any notation (`2.0`, `0x0`, `1u`, `-1`).
+  Nothing else is exempt.
+- CC-013 counts every other numeric literal inside a function, its
+  signature (default values) and decorators included.
+- CC-014 counts numeric literals outside functions (named constants,
+  `#define`, enum values, class attributes) in files that also define
+  functions.
+- A file that defines no function at all (a Python module of constants,
+  a header of `constexpr` values or declarations) is a constants file and
+  may hold literals.
+- Comments, strings, character literals and preprocessor directives
+  other than `#define` are ignored.
+- Measured for Python, C, C++, Objective-C, Java and C#.
+
+Both rules are errors: a single magic number leaves the element
+uncertified.
 
 ## Design principles
 
@@ -64,7 +89,7 @@ them and examples.
 
 | Id | Principle | Measured by | Check question |
 |---|---|---|---|
-| DP-001 | DRY - Don't Repeat Yourself | CC-011 | Is any rule, formula or constant I touched written in more than one place? |
+| DP-001 | DRY - Don't Repeat Yourself | CC-011, CC-014 | Is any rule, formula or constant I touched written in more than one place? |
 | DP-002 | Orthogonality | - | Would replacing the database, the UI or an external service force changes in the code I touched? |
 | DP-003 | Don't live with broken windows | CC-010, CC-012 | Did I leave any hack, dead code, commented-out code or known problem behind? |
 | DP-004 | Tracer bullets and walking skeleton | - | Does the feature I am building already run end to end, even if it does very little? |
@@ -78,7 +103,7 @@ them and examples.
 
 | Id | Principle | Measured by | Check question |
 |---|---|---|---|
-| DP-010 | Intention-revealing names | - | If I hide every body, do the names alone explain what the code does? |
+| DP-010 | Intention-revealing names | CC-013 | If I hide every body, do the names alone explain what the code does? |
 | DP-011 | Small functions that do one thing, at one level of abstraction | CTF-001, CTF-003, CTF-006, CTF-007 | Does any function I wrote mix high-level steps with low-level details? |
 | DP-012 | Code as documentation | CC-012 | Does any comment I wrote repeat what the code already says? |
 | DP-013 | The Boy Scout rule | - | Is every file I touched at least as clean as before, ideally cleaner? |

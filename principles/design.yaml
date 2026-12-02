@@ -6,7 +6,7 @@
 # measure part of a principle.
 set: design
 title: Software design principles
-version: 2.0.0
+version: 2.1.0
 source: >
   Andrew Hunt and David Thomas, The Pragmatic Programmer (1999, 2019);
   Robert C. Martin, Clean Code (2008) and Clean Architecture (2017);
@@ -26,7 +26,7 @@ principles:
     category: design
     title: DRY - Don't Repeat Yourself
     source: "The Pragmatic Programmer - The Evils of Duplication"
-    measured_by: [CC-011]
+    measured_by: [CC-011, CC-014]
     summary: >
       Every piece of knowledge has a single, unambiguous, authoritative
       representation in the system. Duplicated logic must be updated in
@@ -181,6 +181,7 @@ principles:
     category: readability
     title: Intention-revealing names
     source: "Clean Code - Meaningful Names"
+    measured_by: [CC-013]
     summary: >
       Names of variables, functions and classes tell why they exist, what
       they do and how they are used. If a name needs a comment to be
@@ -190,6 +191,8 @@ principles:
         helper, util, process, handle, tmp).
       - Commands are verbs; queries are nouns or questions (total, is_open).
       - Names are pronounceable and searchable; no cryptic abbreviations.
+      - Numbers get names too. No literal other than 0, 1 and 2 in the
+        code; the named value lives in a constants file.
     check: If I hide every body, do the names alone explain what the code does?
 
   - id: DP-011

@@ -86,7 +86,8 @@
             "swallowed_errors",
             "mixes_command_and_query",
             "global_statements",
-            "generic_name"
+            "generic_name",
+            "magic_numbers"
           ]
         },
         "operator": {
