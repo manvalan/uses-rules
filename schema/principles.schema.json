@@ -24,6 +24,10 @@
     "source": {
       "type": "string"
     },
+    "summary": {
+      "type": "string",
+      "description": "What the whole set of principles is for (e.g. its final principle)."
+    },
     "categories": {
       "type": "object",
       "additionalProperties": {
@@ -53,7 +57,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^DP-\\d{3}$"
+          "pattern": "^[A-Z]+-\\d{3}$"
         },
         "name": {
           "type": "string",
