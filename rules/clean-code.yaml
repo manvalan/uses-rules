@@ -1,7 +1,7 @@
 # Rules from Clean Code (Robert C. Martin) and widespread good practice.
 ruleset: clean-code
 title: Clean Code and good practice
-version: 1.2.0
+version: 1.3.0
 source: "Robert C. Martin, Clean Code, Prentice Hall 2008; Hunt and Thomas, The Pragmatic Programmer; PEP 8; PEP 257"
 rules:
   - id: CC-001
@@ -150,3 +150,39 @@ rules:
     rationale: >
       Commented-out code is a broken window: nobody dares to delete it and
       it rots. Version control remembers old code; delete it.
+
+  - id: CC-013
+    name: no-magic-numbers
+    title: No magic numbers in functions
+    scope: function
+    metric: magic_numbers
+    operator: "=="
+    threshold: 0
+    severity: error
+    languages: [python, cpp, java, csharp, objectivec]
+    source: "Clean Code, ch. 17 - G25 Replace Magic Numbers with Named Constants; Refactoring - Replace Magic Literal"
+    rationale: >
+      A bare number hides its meaning and its source, and the same value
+      ends up copied in several places. Every numeric literal other than
+      0, 1 and 2 (in any notation: 2.0, 0x0, 1u, -1) is a magic number.
+      Give each value a name and keep it in a constants or coefficients
+      file grouped by topic (for example astro_coefficients.hpp or
+      limits.py), then use the name in the code.
+
+  - id: CC-014
+    name: constants-in-constants-files
+    title: Numeric constants only in constants files
+    scope: module
+    metric: magic_numbers
+    operator: "=="
+    threshold: 0
+    severity: error
+    languages: [python, cpp, java, csharp, objectivec]
+    source: "Clean Code, ch. 17 - G25 Replace Magic Numbers with Named Constants; The Pragmatic Programmer - DRY"
+    rationale: >
+      Named values live in constants files, not scattered at the top of
+      the sources that use them. A source file that defines functions
+      may hold no numeric literal other than 0, 1 and 2, not even in a
+      named constant or a #define. A file that defines no function (a
+      Python module of constants, a header of constexpr values) is a
+      constants file and is exempt.
