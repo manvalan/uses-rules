@@ -37,7 +37,7 @@ discussed in code review and versioned like code.
 | CC-002 | method | no boolean parameters | warning |
 | CC-003 | method | docstring on public functions | info |
 | CC-004 | class | docstring on public classes | info |
-| CC-005 | method | no bare `except:` | error |
+| CC-005 | method | no bare `except:` (Python) | error |
 | CC-006 | method | returns ≤ 4 | info |
 | CC-007 | class | length ≤ 300 lines | warning |
 | CC-008 | class | fields ≤ 7 | warning |
@@ -47,10 +47,24 @@ discussed in code review and versioned like code.
 | CC-012 | file | no commented-out code | info |
 | CC-013 | method | no magic numbers (literals other than 0, 1, 2) | error |
 | CC-014 | file | numeric constants only in constants files | error |
+| CC-015 | class | public members documented (C++ headers) | info |
+| CC-016 | file | no syntax errors (C++) | error |
 | AD-001 | method | no swallowed errors (empty except / catch) | warning |
-| AD-002 | method | no command/query mixing (Python methods) | warning |
-| AD-003 | method | no `global` statement (Python) | warning |
+| AD-002 | method | no command/query mixing (Python and C++ methods) | warning |
+| AD-003 | method | no hidden global state (`global` in Python; writes to mutable globals in C++) | warning |
 | AD-004 | method | no generic public names (process, execute, handle...) | info |
+| AD-005 | file | no mutable global variables (C++) | warning |
+
+### Languages
+
+A rule with a `languages` list applies only to those languages; a rule
+without it applies to every language for which the certifier measures its
+metric (CTF-001 to CTF-009, CC-001, CC-007, CC-009 to CC-011). The rules
+CC-002, CC-003, CC-004, CC-006, CC-008, CC-012, AD-001, AD-002, AD-003 are
+measured for Python and C++; CC-015, CC-016 and AD-005 only for C++;
+CC-005 only for Python. In C++ a function counts as public only when it is
+defined inline in a header outside `private`/`protected`; the public
+members declared in a class are covered by CC-015.
 
 ### Magic numbers (CC-013, CC-014)
 

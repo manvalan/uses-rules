@@ -3,7 +3,7 @@
 # the rest is checked by agents and reviewers through the principles.
 ruleset: api-design
 title: API design
-version: 1.0.0
+version: 1.1.0
 source: "USES API design principles (principles/api-design.yaml)"
 rules:
   - id: AD-001
@@ -30,7 +30,7 @@ rules:
     operator: "=="
     threshold: false
     severity: warning
-    languages: [python]
+    languages: [python, cpp]
     source: "API design principles - API-006 Command Query Separation; Bertrand Meyer"
     rationale: >
       A method that assigns or deletes attributes of self and also
@@ -46,7 +46,7 @@ rules:
     operator: "=="
     threshold: 0
     severity: warning
-    languages: [python]
+    languages: [python, cpp]
     source: "API design principles - API-009 Explicit dependencies"
     rationale: >
       A `global` statement makes a function depend on, and change, state
@@ -69,3 +69,19 @@ rules:
       not say what the operation does. Name the effect instead:
       apply_discounts, not process_data. Overrides imposed by a framework
       may be suppressed with a reason.
+
+  - id: AD-005
+    name: no-mutable-globals
+    title: No mutable global variables
+    scope: module
+    metric: mutable_globals
+    operator: "=="
+    threshold: 0
+    severity: warning
+    languages: [cpp]
+    source: "API design principles - hidden global state; Clean Architecture - explicit dependencies"
+    rationale: >
+      A non-const variable at file or namespace scope, or a non-const
+      static, is state that any function can change without it appearing in
+      its signature. Constants and constexpr values are allowed. Keep the
+      state in an object that is created and passed explicitly.
