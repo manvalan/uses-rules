@@ -87,7 +87,10 @@
             "mixes_command_and_query",
             "global_statements",
             "generic_name",
-            "magic_numbers"
+            "magic_numbers",
+            "undocumented_public_members",
+            "parse_errors",
+            "mutable_globals"
           ]
         },
         "operator": {

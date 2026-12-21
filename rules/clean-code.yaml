@@ -1,7 +1,7 @@
 # Rules from Clean Code (Robert C. Martin) and widespread good practice.
 ruleset: clean-code
 title: Clean Code and good practice
-version: 1.3.0
+version: 1.4.0
 source: "Robert C. Martin, Clean Code, Prentice Hall 2008; Hunt and Thomas, The Pragmatic Programmer; PEP 8; PEP 257"
 rules:
   - id: CC-001
@@ -23,7 +23,7 @@ rules:
     operator: "=="
     threshold: 0
     severity: warning
-    languages: [python]
+    languages: [python, cpp]
     source: "Clean Code, ch. 3 - Flag Arguments"
     rationale: A flag announces that the function does two things. Write two functions instead.
 
@@ -36,7 +36,7 @@ rules:
     threshold: true
     severity: info
     applies_to: public
-    languages: [python]
+    languages: [python, cpp]
     source: "PEP 257"
     rationale: The public interface must say what it does without forcing the reader into the body.
 
@@ -49,7 +49,7 @@ rules:
     threshold: true
     severity: info
     applies_to: public
-    languages: [python]
+    languages: [python, cpp]
     source: "PEP 257"
     rationale: A class must state its responsibility.
 
@@ -73,7 +73,7 @@ rules:
     operator: "<="
     threshold: 4
     severity: info
-    languages: [python]
+    languages: [python, cpp]
     source: "Widespread good practice"
     rationale: Many exit points make the flow hard to follow.
 
@@ -96,7 +96,7 @@ rules:
     operator: "<="
     threshold: 7
     severity: warning
-    languages: [python]
+    languages: [python, cpp]
     source: "Clean Code, ch. 10 - Cohesion"
     rationale: Many fields reduce cohesion and exceed working memory.
 
@@ -145,7 +145,7 @@ rules:
     operator: "=="
     threshold: 0
     severity: info
-    languages: [python]
+    languages: [python, cpp]
     source: "Clean Code - Commented-Out Code; The Pragmatic Programmer - Software Entropy"
     rationale: >
       Commented-out code is a broken window: nobody dares to delete it and
@@ -186,3 +186,34 @@ rules:
       named constant or a #define. A file that defines no function (a
       Python module of constants, a header of constexpr values) is a
       constants file and is exempt.
+
+  - id: CC-015
+    name: documented-public-members
+    title: Public members of a class are documented
+    scope: class
+    metric: undocumented_public_members
+    operator: "=="
+    threshold: 0
+    severity: info
+    languages: [cpp]
+    source: "Clean Code - Comments; Doxygen"
+    rationale: >
+      The public declarations of a class in its header are its interface.
+      Each field and method gets a Doxygen comment (///, //!, /** */ or a
+      trailing ///<) that says what it does, like CC-003 for functions.
+
+  - id: CC-016
+    name: source-parses
+    title: The source file has no syntax errors
+    scope: module
+    metric: parse_errors
+    operator: "=="
+    threshold: 0
+    severity: error
+    languages: [cpp]
+    source: "uses-certifier - never certify code it could not read"
+    rationale: >
+      A file the parser cannot read gives metrics that cannot be trusted,
+      so it is never certified. Rewrite the construct the parser rejects
+      (a macro in an unknown position, a preprocessor condition inside a
+      declaration) or isolate it in a file that parses.
