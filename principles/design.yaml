@@ -6,7 +6,7 @@
 # measure part of a principle.
 set: design
 title: Software design principles
-version: 2.1.0
+version: 2.2.0
 source: >
   Andrew Hunt and David Thomas, The Pragmatic Programmer (1999, 2019);
   Robert C. Martin, Clean Code (2008) and Clean Architecture (2017);
@@ -340,6 +340,30 @@ principles:
       - Prefer injecting a strategy or decorator over subclassing.
       - Keep inheritance at most one or two levels deep.
     check: Did I add a subclass where passing a collaborator would do?
+
+  - id: DP-028
+    name: thin-adapter-at-the-boundary
+    category: architecture
+    title: Thin adapter at the boundary
+    source: "Clean Architecture - Humble Object, Frameworks are details; Code That Fits in Your Head"
+    summary: >
+      A function whose signature an external framework imposes (a callback
+      stored in one of its tables or function pointers, an override of one
+      of its virtual methods) is only a translator. It gathers the imposed
+      parameters into a type of ours right away and hands the work to a
+      function of ours, which follows every rule. The signature rules do
+      not apply to the imposed function, and only to it, when it is
+      declared with external-signature.
+    apply:
+      - "Declare the imposed function on its line or right above it with
+        `uses-cert: external-signature[<external type or method>]
+        <framework>`."
+      - Keep its body to translating and delegating, with no decisions,
+        no loops and no state of its own.
+      - Never use the marker for a function whose signature we decide.
+        Calling a framework with many arguments is not defining one.
+      - List every marker you add in the final report, as for suppressions.
+    check: Does every function with an imposed signature that I wrote only translate and delegate?
 
   # ----------------------------------------------------------- improvement
   - id: DP-020
