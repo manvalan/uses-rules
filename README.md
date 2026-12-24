@@ -32,7 +32,7 @@ discussed in code review and versioned like code.
 | CTF-005 | file | lines ≤ 80 characters | warning |
 | CTF-006 | method | parameters ≤ 4 | warning |
 | CTF-007 | method | nesting ≤ 3 | warning |
-| CTF-008 | class | methods ≤ 12 | warning |
+| CTF-008 | class | methods ≤ 7 (≤ 12 for unchanged Gold code until 2027-03-01) | warning |
 | CTF-009 | class | total complexity ≤ 49 | warning |
 | CC-001 | method | parameters ≤ 3 | info |
 | CC-002 | method | no boolean parameters | warning |
@@ -263,6 +263,45 @@ by DP-009, explicit dependencies (7.2.6) by DP-018, poka-yoke (8.1.2) by
 API-004, the walking skeleton (4.2) by DP-004 and the DTO at the boundary
 (4.3.4) by DP-028.
 
+## Stricter rules and grace periods
+
+When a rule becomes stricter, code that was certified under the old
+rule is not invalidated overnight. The rule carries a `transition`:
+
+```yaml
+  - id: CTF-008
+    threshold: 7
+    transition:
+      previous_threshold: 12
+      until: "2027-03-01"
+      decided_by: Michele (2026-12-24)
+```
+
+- **New or changed code** always meets `threshold`.
+- **Code that was Gold** in the project's certificate under the previous
+  rules, and whose code has not changed since, is measured against
+  `previous_threshold` until `until`. When it meets that but not
+  `threshold`, it keeps its level and the certifier reports it as
+  `DEPRECATED`, with the date by which it must be fixed. Code that was
+  below Gold gets no grace.
+- **From `until`** (00:00 UTC of that day) the rule applies to every
+  element: the deprecated ones fall below Gold and the build check fails
+  until they are fixed or a person authorizes them.
+- The certificate records each deprecated element with its rule and
+  date, so `check` fails on and after that date even when nothing was
+  certified again.
+
+Only a person decides a grace period (`decided_by`), like an
+authorization. A certifier that does not know `transition` would apply
+`threshold` to every element at once, so the certifier must support it
+before a ruleset that uses it reaches `main`.
+
+**Open grace periods**
+
+| Rule | Was | Now | Until | Decided by |
+|---|---|---|---|---|
+| CTF-008 | ≤ 12 methods per class | ≤ 7 | 2027-03-01 | Michele, 2026-12-24 |
+
 ## Rule format
 
 ```yaml
@@ -278,6 +317,9 @@ API-004, the walking skeleton (4.2) by DP-004 and the DTO at the boundary
   languages: [python]             # optional: restrict to some languages
   enabled: true                   # optional
   signature_rule: true            # optional: measures only the signature
+  transition:                     # optional: grace period, see above
+    previous_threshold: 12
+    until: "2027-03-01"
   source: "ch. 7.2 - The rule of seven"
   rationale: Why the rule exists.
 ```

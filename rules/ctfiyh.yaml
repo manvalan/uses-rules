@@ -8,7 +8,7 @@
 # practices that cannot be measured are in principles/ctfiyh.yaml.
 ruleset: ctfiyh
 title: Code That Fits in Your Head
-version: 1.3.0
+version: 2.0.0
 source: "Mark Seemann, Code That Fits in Your Head, Addison-Wesley 2021"
 rules:
   - id: CTF-001
@@ -114,16 +114,24 @@ rules:
 
   - id: CTF-008
     name: class-method-count
-    title: Class with at most 12 methods
+    title: Class with at most 7 methods
     scope: class
     metric: method_count
     operator: "<="
-    threshold: 12
+    threshold: 7
     severity: warning
-    source: "adaptation: ch. 7.2.6 - Fractal Architecture"
+    transition:
+      previous_threshold: 12
+      until: "2027-03-01"
+      decided_by: Michele (2026-12-24)
+    source: "adaptation: ch. 7.2.1 - Hex Flower; 7.2.6 - Fractal Architecture"
     rationale: >
       At every zoom level the code fits in your head, a class included:
-      a reader sees its methods as a few chunks without opening them.
+      a reader sees its methods as at most seven chunks, the rule of
+      seven applied to the class. The limit was 12 before version 2.0.0:
+      classes certified Gold under it and unchanged since keep their
+      level with a DEPRECATED notice until 1 March 2027, then this
+      limit applies to every class.
 
   - id: CTF-009
     name: class-weighted-complexity

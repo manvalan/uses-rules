@@ -1,6 +1,7 @@
 """Check that the YAML rulesets follow the schema and have unique ids."""
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -8,6 +9,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = json.loads((ROOT / "schema" / "ruleset.schema.json").read_text())
 RULE = SCHEMA["$defs"]["rule"]
+TRANSITION = RULE["properties"]["transition"]
 PRINCIPLES = json.loads(
     (ROOT / "schema" / "principles.schema.json").read_text())
 PRINCIPLE = PRINCIPLES["$defs"]["principle"]
@@ -21,7 +23,34 @@ def rule_errors(rule):
     for key in ("scope", "metric", "operator", "severity", "applies_to"):
         if key in rule and rule[key] not in props[key]["enum"]:
             errors.append(f"invalid {key}: {rule[key]!r}")
+    if "transition" in rule:
+        errors += transition_errors(rule["transition"])
     return errors
+
+
+def transition_errors(transition):
+    """Return the errors of the grace period of a rule."""
+    if not isinstance(transition, dict):
+        return ["transition must be a mapping"]
+    known = TRANSITION["properties"]
+    errors = [f"transition: missing field: {k}"
+              for k in TRANSITION["required"] if k not in transition]
+    errors += [f"transition: unknown field: {k}" for k in transition
+               if k not in known]
+    if "until" in transition and not is_iso_date(transition["until"]):
+        errors.append("transition: until must be a quoted YYYY-MM-DD date")
+    return errors
+
+
+def is_iso_date(value):
+    """True when value is a string holding a valid YYYY-MM-DD date."""
+    if not isinstance(value, str):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 def ruleset_errors(path, seen):
