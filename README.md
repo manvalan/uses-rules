@@ -34,6 +34,10 @@ discussed in code review and versioned like code.
 | CTF-007 | method | nesting ≤ 3 | warning |
 | CTF-008 | class | methods ≤ 7 (≤ 12 for unchanged Gold code until 2027-03-01) | warning |
 | CTF-009 | class | total complexity ≤ 49 | warning |
+| CTF-010 | method | queries do not read clocks or random sources | warning |
+| CTF-011 | method | validators do not return a bool | warning |
+| CTF-012 | method | no feature envy | info |
+| CTF-013 | method | tests have at most three phases (Arrange Act Assert) | warning |
 | CC-001 | method | parameters ≤ 3 | info |
 | CC-002 | method | no boolean parameters | warning |
 | CC-003 | method | docstring on public functions | info |
@@ -61,9 +65,11 @@ discussed in code review and versioned like code.
 A rule with a `languages` list applies only to those languages; a rule
 without it applies to every language for which the certifier measures its
 metric (CTF-001 to CTF-009, CC-001, CC-007, CC-009 to CC-011). The rules
-CC-002, CC-003, CC-004, CC-006, CC-008, CC-012, AD-001, AD-002, AD-003 are
-measured for Python and C++; CC-015, CC-016 and AD-005 only for C++;
-CC-005 only for Python. In C++ a function counts as public only when it is
+CC-002, CC-003, CC-004, CC-006, CC-008, CC-012, AD-001, AD-002, AD-003,
+CTF-010 and CTF-011 are measured for Python and C++; CC-015, CC-016 and
+AD-005 only for C++; CC-005, CTF-012 and CTF-013 only for Python.
+CTF-010 to CTF-013 need uses-certifier 0.10.0 or later, which computes
+their metrics and honours `transition`. In C++ a function counts as public only when it is
 defined inline in a header outside `private`/`protected`; the public
 members declared in a class are covered by CC-015.
 
@@ -150,9 +156,9 @@ them and examples.
 | DP-003 | Don't live with broken windows | CC-010, CC-012 | Did I leave any hack, dead code, commented-out code or known problem behind? |
 | DP-004 | Tracer bullets and walking skeleton | - | Does the feature I am building already run end to end, even if it does very little? |
 | DP-005 | Fractal architecture | CTF-008, CTF-009 | Can someone understand each level I touched without reading the level below? |
-| DP-006 | Functional core, imperative shell | - | Does any business decision in my code also perform I/O? |
+| DP-006 | Functional core, imperative shell | CTF-010 | Does any business decision in my code also perform I/O? |
 | DP-007 | Command Query Separation | - | Does any method I wrote both change state and return a value? |
-| DP-008 | Parse, don't validate | - | Does my core logic receive raw strings or dicts that it has to check again? |
+| DP-008 | Parse, don't validate | CTF-011 | Does my core logic receive raw strings or dicts that it has to check again? |
 | DP-009 | Objects protect their invariants | - | Can a caller put one of my objects into an invalid state? |
 
 **Writing and readability**
@@ -163,7 +169,7 @@ them and examples.
 | DP-011 | Small functions that do one thing, at one level of abstraction | CTF-001, CTF-003, CTF-006, CTF-007 | Does any function I wrote mix high-level steps with low-level details? |
 | DP-012 | Code as documentation | CC-012 | Does any comment I wrote repeat what the code already says? |
 | DP-013 | The Boy Scout rule | - | Is every file I touched at least as clean as before, ideally cleaner? |
-| DP-014 | Tell, don't ask (Law of Demeter) | - | Did I write chains of getters or decide things using another object's internal data? |
+| DP-014 | Tell, don't ask (Law of Demeter) | CTF-012 | Did I write chains of getters or decide things using another object's internal data? |
 | DP-015 | Explicit error handling | CC-005 | Can any failure in my code be silently ignored or confused with a valid result? |
 
 **Architecture and dependencies**
@@ -230,7 +236,7 @@ applies the book's rule of seven where the book sets no number.
 |---|---|---|---|
 | A.1 | The 50/72 rule | 9.1.1 | CTP-012 |
 | A.2 | The 80/24 rule | 7.1.3 | CTF-003, CTF-004, CTF-005 |
-| A.3 | Arrange Act Assert | 4.2.2, 4.3.3 | CTP-007 |
+| A.3 | Arrange Act Assert | 4.2.2, 4.3.3 | CTP-007, CTF-013 |
 | A.4 | Bisection | 12.3 | CTP-011 |
 | A.5 | Checklist for a new code base | 2.2 | CTP-001 |
 | A.6 | Command Query Separation | 8.1.6 | DP-007, API-006, AD-002 |
@@ -239,10 +245,10 @@ applies the book's rule of seven where the book sets no number.
 | A.9 | Decorators for cross-cutting concerns | 13.2 | CTP-005 |
 | A.10 | Devil's Advocate | 6.2.2 | CTP-008 |
 | A.11 | Feature flag | 10.1 | CTP-013 |
-| A.12 | Functional core, imperative shell | 13.1.3 | DP-006 |
+| A.12 | Functional core, imperative shell | 13.1.3 | DP-006, CTF-010 |
 | A.13 | Hierarchy of communication | 8.1.7 | API-014 |
 | A.14 | Justify exceptions from the rule | 4.2.3 | CTP-002 |
-| A.15 | Parse, don't validate | 7.2.5 | DP-008 |
+| A.15 | Parse, don't validate | 7.2.5 | DP-008, CTF-011 |
 | A.16 | Postel's law | 5.2.4 | CTP-004 |
 | A.17 | Red Green Refactor | 5.2.2 | DP-027 |
 | A.18 | Regularly update dependencies | 14.2.1 | CTP-015 |
@@ -304,6 +310,7 @@ before a ruleset that uses it reaches `main`.
 | Rule | Was | Now | Until | Decided by |
 |---|---|---|---|---|
 | CTF-008 | ≤ 12 methods per class | ≤ 7 | 2027-03-01 | Michele, 2026-12-24 |
+| CTF-010 to CTF-013 | (new rules) | see above | 2027-03-01 | Michele, 2026-12-24 |
 
 ## Rule format
 
@@ -341,6 +348,9 @@ before a ruleset that uses it reaches `main`.
 | `commented_code_lines` | module | Python |
 | `activated_objects`, `max_nesting`, `return_count`, `boolean_parameters`, `bare_except_count`, `has_docstring` | function | Python |
 | `field_count`, `has_docstring` | class | Python |
+| `nondeterministic_queries`, `boolean_validator` | function | Python, C++ |
+| `feature_envy` | function | Python |
+| `test_phase_count` | function (tests in test files only) | Python |
 
 "All" means the languages read through
 [lizard](https://github.com/terryyin/lizard): C, C++, C#, Java, JavaScript,

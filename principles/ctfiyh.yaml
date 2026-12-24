@@ -152,6 +152,7 @@ principles:
     category: ctf-testing
     title: Arrange Act Assert
     source: "ch. 4.2.2 - Arrange Act Assert; 4.3.3 - Unit Test; Appendix A.3"
+    measured_by: [CTF-013]
     summary: >
       Every automated test has three phases: arrange what the test needs,
       act by calling the operation under test, assert on the outcome. The
