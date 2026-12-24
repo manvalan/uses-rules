@@ -15,6 +15,7 @@ discussed in code review and versioned like code.
 | `rules/clean-code.yaml` | Rules from *Clean Code* (Robert C. Martin), PEP 8 and PEP 257 |
 | `rules/api-design.yaml` | Four measured rules from the API design standard: swallowed errors, command/query mixing, global state, generic names |
 | `principles/api-design.yaml` | 15 API design principles (API-001 to API-015) with the mandatory pre-approval review of every new or changed API |
+| `principles/ctfiyh.yaml` | 16 practices from *Code That Fits in Your Head* (CTP-001 to CTP-016) that no rule or other principle covers |
 | `principles/design.yaml` | 28 design principles from The Pragmatic Programmer, Clean Code, Clean Architecture, Refactoring, Working Effectively with Legacy Code and Code That Fits in Your Head |
 | `certification.yaml` | Scoring and stamp levels (Gold, Silver, Bronze) |
 | `schema/*.schema.json` | JSON schemas for rulesets and principles, also useful for editor completion |
@@ -193,6 +194,75 @@ them and examples.
 | DP-026 | Characterization tests | - | Before changing legacy code, did I pin its current behaviour with tests? |
 | DP-027 | Tests first, outside-in | - | Is every behaviour I added or changed covered by a test that failed without my change? |
 
+## Code That Fits in Your Head
+
+The book closes with a list of 28 practices (Appendix A). Each of them is
+in exactly one place: a measured rule when the certifier can see it,
+otherwise a principle. The practices that no other file covered are in
+`principles/ctfiyh.yaml`. In `rules/ctfiyh.yaml` a source marked
+"book" takes its threshold from the book, one marked "adaptation"
+applies the book's rule of seven where the book sets no number.
+
+**Practices (`principles/ctfiyh.yaml`)**
+
+| Id | Practice | Check question |
+|---|---|---|
+| CTP-001 | Checklist for a new code base | Does the build I touched run from one command, with every warning treated as an error and the certification check as a step? |
+| CTP-002 | Justify exceptions from the rule | Is every deviation from a rule that I introduced justified on the same line, agreed by a person and listed in my report? |
+| CTP-003 | X-driven development | Was each piece of code I wrote driven by a test, the compiler or an analyser that told me when it was done? |
+| CTP-004 | Postel's law for pre- and postconditions | Does any method I wrote reject input it could make sense of, or return a value its callers have to check again? |
+| CTP-005 | Decorators for cross-cutting concerns | Did I add logging, caching or retries inside business logic instead of in a decorator at the boundary? |
+| CTP-006 | Strangler for changes longer than half a day | Did any change of mine leave the code base inconsistent for more than half a day instead of growing the new code beside the old? |
+| CTP-007 | Arrange Act Assert | Does each test I wrote show its arrange, act and assert phases, separated and balanced? |
+| CTP-008 | Devil's Advocate | Could an obviously wrong implementation of the code I wrote still pass its tests? |
+| CTP-009 | Reproduce defects as tests | Is every defect I fixed reproduced by a test that failed before the fix? |
+| CTP-010 | Separate refactoring of test and production code | Did any of my commits change both the tests and the production code they protect while refactoring? |
+| CTP-011 | Bisection | For the defect I chased, did I narrow the cause down systematically instead of changing code at random? |
+| CTP-012 | The 50/72 rule for commit messages | Do my commit messages follow the 50/72 rule and explain why? |
+| CTP-013 | Small commits, continuous integration and feature flags | Did I keep work away from the main branch for more than half a day instead of committing small or using a feature flag? |
+| CTP-014 | Review code | Is my change small enough, and about one thing, so that a reviewer could reasonably reject it? |
+| CTP-015 | Regularly update dependencies | Are the dependencies of the code I touched pinned and reasonably current? |
+| CTP-016 | Threat-model with STRIDE | For the boundary I touched, did I go through the STRIDE threats and record the mitigation or the accepted risk? |
+
+**Where each practice of Appendix A lives**
+
+| Appendix A | Practice | Book section | Covered by |
+|---|---|---|---|
+| A.1 | The 50/72 rule | 9.1.1 | CTP-012 |
+| A.2 | The 80/24 rule | 7.1.3 | CTF-003, CTF-004, CTF-005 |
+| A.3 | Arrange Act Assert | 4.2.2, 4.3.3 | CTP-007 |
+| A.4 | Bisection | 12.3 | CTP-011 |
+| A.5 | Checklist for a new code base | 2.2 | CTP-001 |
+| A.6 | Command Query Separation | 8.1.6 | DP-007, API-006, AD-002 |
+| A.7 | Count the variables | 7.2.7 | CTF-002, CTF-006 |
+| A.8 | Cyclomatic complexity | 7.1.2 | CTF-001, CTF-009 |
+| A.9 | Decorators for cross-cutting concerns | 13.2 | CTP-005 |
+| A.10 | Devil's Advocate | 6.2.2 | CTP-008 |
+| A.11 | Feature flag | 10.1 | CTP-013 |
+| A.12 | Functional core, imperative shell | 13.1.3 | DP-006 |
+| A.13 | Hierarchy of communication | 8.1.7 | API-014 |
+| A.14 | Justify exceptions from the rule | 4.2.3 | CTP-002 |
+| A.15 | Parse, don't validate | 7.2.5 | DP-008 |
+| A.16 | Postel's law | 5.2.4 | CTP-004 |
+| A.17 | Red Green Refactor | 5.2.2 | DP-027 |
+| A.18 | Regularly update dependencies | 14.2.1 | CTP-015 |
+| A.19 | Reproduce defects as tests | 12.2.1 | CTP-009 |
+| A.20 | Review code | 9.2 | CTP-014 |
+| A.21 | Semantic Versioning | 10.3 | API-012 |
+| A.22 | Separate refactoring of test and production code | 11.1.3 | CTP-010 |
+| A.23 | Slice | 4 | DP-004 |
+| A.24 | Strangler | 10.2 | CTP-006 |
+| A.25 | Threat-model | 15.2 | CTP-016 |
+| A.26 | Transformation Priority Premise | 5.1.1 | DP-021 |
+| A.27 | X-driven development | 4.2 | CTP-003 |
+| A.28 | X out names | 8.1.5 | API-003 |
+
+Other heuristics of the book are covered as well: fractal architecture
+(7.2.6) by DP-005 with CTF-008 and CTF-009, protection of invariants (5.3)
+by DP-009, explicit dependencies (7.2.6) by DP-018, poka-yoke (8.1.2) by
+API-004, the walking skeleton (4.2) by DP-004 and the DTO at the boundary
+(4.3.4) by DP-028.
+
 ## Rule format
 
 ```yaml
@@ -270,6 +340,11 @@ worst of itself and everything it contains.
    (measurable rules) or `principles/` (design principles).
 2. Run `python scripts/validate.py`.
 3. Bump the ruleset `version` and open a pull request.
+
+Any change to a file in `rules/`, its wording included, changes the
+rules digest: every project that fetches the new rules must run
+`certify` again before its build check passes. Files in `principles/`
+take no part in the digest.
 
 A project can tune thresholds without touching this repository through the
 `.uses-certifier.yaml` file described in the certifier README.
