@@ -6,7 +6,7 @@
 # measure part of a principle.
 set: design
 title: Software design principles
-version: 2.3.0
+version: 3.0.0
 source: >
   Andrew Hunt and David Thomas, The Pragmatic Programmer (1999, 2019);
   Robert C. Martin, Clean Code (2008) and Clean Architecture (2017);
@@ -122,24 +122,6 @@ principles:
       - The shell is simple enough to need few or no branches.
       - Test the core with plain unit tests and no mocks.
     check: Does any business decision in my code also perform I/O?
-
-  - id: DP-007
-    name: command-query-separation
-    category: design
-    title: Command Query Separation
-    source: "Code That Fits in Your Head, ch. 8.1.6 - Command Query Separation, Appendix A.6; Bertrand Meyer"
-    summary: >
-      A method either changes state (command, returns nothing) or answers
-      a question (query, has no side effects). Never both.
-    apply:
-      - Queries return values and leave every object unchanged.
-      - Commands return nothing; report failure with exceptions or result
-        types, not with a returned flag.
-      - Split a method that does both into a command and a query.
-    check: Does any method I wrote both change state and return a value?
-    example:
-      avoid: "def pop_next(self): return self.queue.pop(0)"
-      prefer: "def peek(self): return self.queue[0]  +  def drop_first(self): del self.queue[0]"
 
   - id: DP-008
     name: parse-dont-validate
@@ -312,23 +294,6 @@ principles:
         in outer layers implement them.
       - No framework, ORM or HTTP types inside domain objects.
     check: Does any domain module I touched import infrastructure or framework code?
-
-  - id: DP-018
-    name: explicit-dependencies
-    category: architecture
-    title: Explicit dependencies
-    source: "Code That Fits in Your Head, ch. 7.2.6 - Fractal Architecture, 4.3.8 - Configure Dependencies; Clean Architecture"
-    summary: >
-      Everything a class needs is passed in (constructor injection), not
-      fetched from globals, singletons, service locators or environment
-      variables deep in the code. Injected dependencies are also the seams
-      that make code testable (DP-025).
-    apply:
-      - Read configuration and build the object graph in one place (the
-        composition root).
-      - No hidden calls to the clock or random generators in logic; inject
-        them.
-    check: Does my code reach for a global, a singleton or the environment instead of receiving it?
 
   - id: DP-019
     name: composition-over-inheritance

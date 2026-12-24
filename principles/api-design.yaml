@@ -6,7 +6,7 @@
 # the rules in rules/ that measure part of a principle.
 set: api-design
 title: API design principles
-version: 1.1.0
+version: 1.2.0
 source: >
   USES architectural standard for API design (2026), building on Robert C.
   Martin, Clean Code and Clean Architecture; Mark Seemann, Code That Fits
@@ -139,6 +139,8 @@ principles:
       - Queries have no observable side effects.
       - When one call must do both (an atomic pop, an id allocator),
         name it so the caller sees both effects and document why.
+      - Otherwise split a method that does both into a command and a
+        query. This holds for every method, not only public APIs.
     check: Does the API separate commands from queries?
     example:
       avoid: "def next_id(self): self.counter += 1; return self.counter"
@@ -190,6 +192,7 @@ principles:
     name: explicit-dependencies
     category: api-safety
     title: Explicit dependencies
+    source: "Code That Fits in Your Head, ch. 7.2.6 - Fractal Architecture, 4.3.8 - Configure Dependencies; Clean Architecture"
     measured_by: [AD-003]
     summary: >
       Dependencies are visible and controllable. A component depends only
@@ -202,6 +205,11 @@ principles:
       - Avoid circular dependencies.
       - Do not force the caller to know irrelevant internal details.
       - Prefer dependency injection where appropriate.
+      - Read configuration and build the object graph in one place (the
+        composition root).
+      - No hidden calls to the clock or random generators in logic; inject
+        them. Injected dependencies are also the seams that make code
+        testable (DP-025).
     check: Are the dependencies explicit?
     example:
       avoid: "def save(order): DB.connection().insert(order)  # global DB"
