@@ -213,7 +213,7 @@ rules:
       is only informative. Class methods (factories) are not measured.
 
   - id: CTF-013
-    name: arrange-act-assert
+    name: test-arrange-act-assert
     title: Tests have at most three phases (Arrange Act Assert)
     scope: function
     metric: test_phase_count
