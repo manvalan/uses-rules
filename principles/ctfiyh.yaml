@@ -1,0 +1,327 @@
+# Practices from "Code That Fits in Your Head" (Mark Seemann, 2021).
+# The book closes with a list of 28 practices (Appendix A). The ones a
+# static analysis can measure are rules in rules/ctfiyh.yaml (CTF-xxx);
+# the ones already covered by another principle are not repeated here
+# (see the coverage table in the README). This file holds the remaining
+# practices, CTP-001 to CTP-016. Like every principle they are not
+# measured: agents and reviewers answer the check question for the work
+# they did and report every practice they did not follow, with the
+# reason. Every source names the section of the book and the entry of
+# Appendix A it comes from.
+set: ctfiyh-practices
+title: Code That Fits in Your Head - practices
+version: 1.0.0
+source: "Mark Seemann, Code That Fits in Your Head: Heuristics for Software Engineering, Addison-Wesley 2021"
+summary: >
+  Software engineering is a set of heuristics that keep code in a state
+  where people can understand and change it: small steps, explicit
+  thresholds, tests that drive the code, and deliberate decisions where
+  a rule does not fit.
+categories:
+  ctf-quality: Code That Fits in Your Head - quality gates
+  ctf-code: Code That Fits in Your Head - code and design
+  ctf-testing: Code That Fits in Your Head - tests and defects
+  ctf-workflow: Code That Fits in Your Head - version control and teamwork
+principles:
+  # --------------------------------------------------------- quality gates
+  - id: CTP-001
+    name: new-code-base-checklist
+    category: ctf-quality
+    title: Checklist for a new code base
+    source: "ch. 2.2 - Checklist for a New Code Base; 2.2.3 - Turn On all Error Messages; Appendix A.5"
+    summary: >
+      Every new code base, or new project inside one, starts under version
+      control, with a build that runs from one command and with every
+      compiler warning and analyser turned on and treated as an error. It
+      is easy to fix one warning when it appears and very hard to fix
+      hundreds later.
+    apply:
+      - Put the code in Git from the first commit.
+      - Automate the build so that one command (or the pipeline) builds,
+        tests and runs `uses-certifier check`.
+      - Turn on all warnings and treat them as errors in every build
+        configuration (for example `-Wall -Wextra -Werror`), and add the
+        linters and analysers the language offers.
+      - Keep the number of warnings at zero; never let them accumulate.
+    check: Does the build I touched run from one command, with every warning treated as an error and the certification check as a step?
+
+  - id: CTP-002
+    name: justify-exceptions
+    category: ctf-quality
+    title: Justify exceptions from the rule
+    source: "ch. 4.2.3 - Moderation of Static Analysis; 7.1.1 - Thresholds; Appendix A.14"
+    summary: >
+      A good rule works most of the time, and there are occasions when it
+      is in the way. Deviating is allowed only as a deliberate, visible
+      decision: the reason is written next to the deviation, a second
+      person agrees, and the code is brought back within the threshold
+      once the situation is over.
+    apply:
+      - >-
+        Suppress a single rule for a single element, with the concrete
+        reason on the same line (`uses-cert: ignore[CTF-003] <reason>`);
+        never switch a rule off for the whole code base to silence one
+        case.
+      - Ask a reviewer before deviating; often someone else sees how to
+        follow the rule.
+      - Turn a rule off for a whole kind of code (for example tests) only
+        when the rule's own rationale does not apply there, and say why.
+      - List every deviation in the change report. Authorizations of
+        uncertified code are given by a person, never by an agent.
+    check: Is every deviation from a rule that I introduced justified on the same line, agreed by a person and listed in my report?
+
+  - id: CTP-003
+    name: x-driven-development
+    category: ctf-quality
+    title: X-driven development
+    source: "ch. 4.2 - Walking Skeleton; Appendix A.27"
+    summary: >
+      Every piece of code is written under a driver that tells you when it
+      is right: a failing test, a compiler error, an analyser or
+      certifier warning, an IDE refactoring. Code written with no driver
+      tends to go astray.
+    apply:
+      - Before writing code, know which test, compiler error or rule
+        violation it will turn green.
+      - Let analysers and the certifier drive the shape of the code; fix
+        violations as they appear instead of at the end.
+    check: Was each piece of code I wrote driven by a test, the compiler or an analyser that told me when it was done?
+
+  # ------------------------------------------------------- code and design
+  - id: CTP-004
+    name: postels-law
+    category: ctf-code
+    title: Postel's law for pre- and postconditions
+    source: "ch. 5.2.4 - Postel's Law; Appendix A.16"
+    summary: >
+      Be conservative in what you send, be liberal in what you accept. A
+      method accepts input as long as it can make sense of it, and no
+      further; its return values are as trustworthy as possible.
+    apply:
+      - Reject only the input you really cannot use; normalise the rest
+        (for example a missing optional name becomes an empty name).
+      - Do not invent preconditions you cannot verify anyway.
+      - >-
+        Return values that need no further checking: no null where a
+        value is promised, no partially valid objects (DP-008, DP-009).
+    check: Does any method I wrote reject input it could make sense of, or return a value its callers have to check again?
+    example:
+      avoid: "def reserve(name: str | None): if name is None: raise ValueError"
+      prefer: "def reserve(name: str | None): name = name or ''"
+
+  - id: CTP-005
+    name: decorators-for-cross-cutting-concerns
+    category: ctf-code
+    title: Decorators for cross-cutting concerns
+    source: "ch. 13.2 - Cross-Cutting Concerns; 13.2.2 - Decorator; 13.2.3 - What to Log; Appendix A.9"
+    summary: >
+      Logging, caching, fault tolerance, auditing and other cross-cutting
+      concerns are not injected into business logic: that jumbles
+      concerns instead of separating them. Add them with a Decorator that
+      implements the same interface and wraps the real implementation.
+    apply:
+      - Business code takes no logger, cache or retry policy; wrap its
+        dependency (repository, client) in a decorator instead.
+      - Log the impure actions at the boundary (inputs, outputs, calls to
+        databases and services), enough to replay an execution, not every
+        pure calculation.
+      - Make sure every unhandled exception is logged.
+    check: Did I add logging, caching or retries inside business logic instead of in a decorator at the boundary?
+
+  - id: CTP-006
+    name: strangler
+    category: ctf-code
+    title: Strangler for changes longer than half a day
+    source: "ch. 10.2 - The Strangler Pattern; 10.2.1 - Method-Level Strangler; 10.2.2 - Class-Level Strangler; Appendix A.24"
+    summary: >
+      When a change cannot go from one consistent state of the code base
+      to another in less than half a day, do not break the code for days.
+      Build the new way side by side with the old one, move the callers
+      over gradually, and delete the old code when nothing calls it.
+    apply:
+      - Add the new method or class next to the old one; do not change
+        the old one in place.
+      - Migrate callers in small commits; every commit builds, passes the
+        tests and the certification check.
+      - Delete the old API in its own commit once no caller is left.
+    check: Did any change of mine leave the code base inconsistent for more than half a day instead of growing the new code beside the old?
+
+  # ----------------------------------------------------- tests and defects
+  - id: CTP-007
+    name: arrange-act-assert
+    category: ctf-testing
+    title: Arrange Act Assert
+    source: "ch. 4.2.2 - Arrange Act Assert; 4.3.3 - Unit Test; Appendix A.3"
+    summary: >
+      Every automated test has three phases: arrange what the test needs,
+      act by calling the operation under test, assert on the outcome. The
+      reader sees where one phase ends and the next begins, and the three
+      phases stay balanced, the act phase usually the smallest.
+    apply:
+      - Separate the three phases with a single blank line each, and use
+        no other blank lines in the test.
+      - >-
+        When the arrange phase grows large, treat it as a smell: extract
+        builders or test data helpers.
+      - Act on one operation per test.
+    check: Does each test I wrote show its arrange, act and assert phases, separated and balanced?
+
+  - id: CTP-008
+    name: devils-advocate
+    category: ctf-testing
+    title: Devil's Advocate
+    source: "ch. 6.2.2 - The Devil's Advocate; 6.2.5 - When Do You Have Enough Tests?; Appendix A.10"
+    summary: >
+      To judge whether the tests are enough, deliberately try to pass them
+      with an obviously wrong implementation. The more incorrect it can be
+      while the tests stay green, the more test cases are missing.
+    apply:
+      - After the tests pass, imagine (or write) the simplest wrong
+        implementation that still passes them, such as a hard-coded
+        result.
+      - Add the test case that rules it out, often one more row of a
+        parametrised test.
+    check: Could an obviously wrong implementation of the code I wrote still pass its tests?
+
+  - id: CTP-009
+    name: reproduce-defects-as-tests
+    category: ctf-testing
+    title: Reproduce defects as tests
+    source: "ch. 12.2.1 - Reproduce Defects as Tests; 12.1.1 - Scientific Method; Appendix A.19"
+    summary: >
+      Before fixing a defect, reproduce it with an automated test. The
+      test is an experiment: if it fails, your hypothesis about the cause
+      is confirmed, and the test stays as a regression test.
+    apply:
+      - Write the test that shows the defect and watch it fail for the
+        expected reason.
+      - Only then fix the code until the test passes.
+      - >-
+        If the test passes at once, the hypothesis was wrong: revise it
+        before changing code.
+    check: Is every defect I fixed reproduced by a test that failed before the fix?
+
+  - id: CTP-010
+    name: separate-test-and-production-refactoring
+    category: ctf-testing
+    title: Separate refactoring of test and production code
+    source: "ch. 11.1 - Refactoring Unit Tests; 11.1.2 - Adding New Test Code; 11.1.3 - Separate Refactoring of Test and Production Code; Appendix A.22"
+    summary: >
+      Tests are the safety net for refactoring production code, but
+      nothing tests the tests. Never refactor test code and production
+      code in the same step; prefer appending new tests to editing
+      existing ones.
+    apply:
+      - When you refactor production code, leave the tests alone; when you
+        refactor tests, leave the production code alone.
+      - Add new tests, test cases or assertions rather than rewriting
+        existing ones.
+      - After editing a test, see it fail at least once (for example by
+        breaking the code on purpose) before trusting it again.
+    check: Did any of my commits change both the tests and the production code they protect while refactoring?
+
+  - id: CTP-011
+    name: bisection
+    category: ctf-testing
+    title: Bisection
+    source: "ch. 12.3 - Bisection; 12.3.1 - Bisection with Git; Appendix A.4"
+    summary: >
+      When the cause of a problem is unclear, halve the search space: remove
+      half of the code, or test half of the commit history with
+      `git bisect`, and see whether the problem remains. Repeat until a
+      minimal example makes the cause obvious.
+    apply:
+      - Reduce the failing case to a minimal working example before
+        guessing at fixes.
+      - Use `git bisect` with an automated test to find the commit that
+        introduced a regression.
+    check: For the defect I chased, did I narrow the cause down systematically instead of changing code at random?
+
+  # ---------------------------------------- version control and teamwork
+  - id: CTP-012
+    name: commit-messages-50-72
+    category: ctf-workflow
+    title: The 50/72 rule for commit messages
+    source: "ch. 9.1.1 - Commit Messages; Appendix A.1"
+    summary: >
+      A commit message is a message to future readers. Its summary is in
+      the imperative and at most 50 characters; if there is more text, the
+      second line is blank and the body is wrapped at 72 characters. The
+      body explains why the change was made: the diff already shows what.
+    apply:
+      - Summary in the imperative, at most 50 characters ("Add booking
+        limit", not "Added stuff").
+      - Blank second line, body lines at most 72 characters.
+      - Explain the motivation and the decisions, not the diff.
+    check: Do my commit messages follow the 50/72 rule and explain why?
+
+  - id: CTP-013
+    name: small-commits-and-feature-flags
+    category: ctf-workflow
+    title: Small commits, continuous integration and feature flags
+    source: "ch. 9.1.2 - Continuous Integration; 9.1.3 - Small Commits; 10.1 - Feature Flags; Appendix A.11"
+    summary: >
+      Commit small and integrate with the main branch at least every half
+      day. Small commits are cheap to throw away and easy to review. When a
+      coherent feature cannot be completed in half a day, hide it behind a
+      feature flag and keep integrating.
+    apply:
+      - Each commit does one thing and leaves the build green.
+      - Merge into the main branch at least twice a day; avoid long-lived
+        branches.
+      - Put unfinished behaviour behind a feature flag that is off by
+        default, and remove the flag when the feature is done.
+    check: Did I keep work away from the main branch for more than half a day instead of committing small or using a feature flag?
+
+  - id: CTP-014
+    name: review-code
+    category: ctf-workflow
+    title: Review code
+    source: "ch. 9.2 - Collective Code Ownership; 9.2.3 - Code Review Latency; 9.2.4 - Rejecting a Change Set; 9.2.5 - Code Reviews; 9.2.6 - Pull Requests; Appendix A.20"
+    summary: >
+      Another person reviews every change, by pairing, mobbing or pull
+      request review, as part of the daily rhythm. Rejection is a real
+      option: a review that can only approve is worth little. Small pull
+      requests that do one thing make reviews fast and effective.
+    apply:
+      - Keep each pull request as small as possible and about one thing;
+        no reformatting mixed with changes.
+      - The pull request builds, passes every test and the certification
+        check, and adds tests for new behaviour.
+      - Review promptly; reject a change set that is too large to review.
+    check: Is my change small enough, and about one thing, so that a reviewer could reasonably reject it?
+
+  - id: CTP-015
+    name: update-dependencies
+    category: ctf-workflow
+    title: Regularly update dependencies
+    source: "ch. 14.2.1 - Regularly Update Dependencies; Appendix A.18"
+    summary: >
+      Check dependencies, languages and platforms for updates on a regular
+      schedule. Small, frequent upgrades are painless; the longer you wait,
+      the more breaking changes pile up until nobody dares upgrade.
+    apply:
+      - Schedule dependency updates (for example every week or sprint) and
+        do them in their own commits.
+      - Pin versions so that builds are reproducible, and move the pins
+        forward regularly.
+    check: Are the dependencies of the code I touched pinned and reasonably current?
+
+  - id: CTP-016
+    name: threat-model
+    category: ctf-workflow
+    title: Threat-model with STRIDE
+    source: "ch. 15.2 - Security; 15.2.1 - STRIDE; Appendix A.25"
+    summary: >
+      Take deliberate security decisions. For every feature that crosses a
+      trust boundary, go through the STRIDE checklist (spoofing, tampering,
+      repudiation, information disclosure, denial of service, elevation of
+      privilege) with the people who own the business risk, and decide how
+      each relevant threat is mitigated.
+    apply:
+      - List the trust boundaries the feature touches (network, user
+        input, files, devices).
+      - For each STRIDE category, note the threat and the mitigation or
+        the accepted risk.
+      - Do not log secrets or tokens; redact them.
+    check: For the boundary I touched, did I go through the STRIDE threats and record the mitigation or the accepted risk?

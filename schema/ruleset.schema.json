@@ -140,6 +140,32 @@
         },
         "rationale": {
           "type": "string"
+        },
+        "transition": {
+          "type": "object",
+          "description": "Grace period after a rule became stricter or was added. Until the start of `until` (UTC), an element that was certified at the top level under the previous rules and whose code has not changed since keeps its level when it meets previous_threshold (or, for a rule added with no previous_threshold, whatever it measures), and each violation is reported as DEPRECATED. New or changed code always meets threshold. From `until` the rule applies to every element.",
+          "required": [
+            "until"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "previous_threshold": {
+              "type": [
+                "number",
+                "boolean"
+              ],
+              "description": "Threshold the rule had before it became stricter. Leave it out for a new rule: the rule did not exist, so unchanged certified code only gets DEPRECATED notices."
+            },
+            "until": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "First day (UTC, YYYY-MM-DD) on which threshold applies to every element."
+            },
+            "decided_by": {
+              "type": "string",
+              "description": "Who decided the grace period."
+            }
+          }
         }
       }
     }
