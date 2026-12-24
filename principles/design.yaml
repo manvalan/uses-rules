@@ -6,7 +6,7 @@
 # measure part of a principle.
 set: design
 title: Software design principles
-version: 2.2.0
+version: 2.3.0
 source: >
   Andrew Hunt and David Thomas, The Pragmatic Programmer (1999, 2019);
   Robert C. Martin, Clean Code (2008) and Clean Architecture (2017);
@@ -76,7 +76,7 @@ principles:
     name: tracer-bullets
     category: design
     title: Tracer bullets and walking skeleton
-    source: "The Pragmatic Programmer - Tracer Bullets; Code That Fits in Your Head - Walking skeleton"
+    source: "The Pragmatic Programmer - Tracer Bullets; Code That Fits in Your Head, ch. 4 - Vertical Slice, 4.2 - Walking Skeleton, Appendix A.23"
     summary: >
       Build early a minimal but complete end-to-end version of the system
       (or of a feature): from input to storage to output, with build,
@@ -93,7 +93,7 @@ principles:
     name: fractal-architecture
     category: design
     title: Fractal architecture
-    source: "Code That Fits in Your Head - Fractal architecture"
+    source: "Code That Fits in Your Head, ch. 7.2.6 - Fractal Architecture"
     measured_by: [CTF-008, CTF-009]
     summary: >
       At every zoom level (system, module, class, method) the code shows a
@@ -110,7 +110,7 @@ principles:
     name: functional-core-imperative-shell
     category: design
     title: Functional core, imperative shell
-    source: "Code That Fits in Your Head; Gary Bernhardt, Boundaries"
+    source: "Code That Fits in Your Head, ch. 13.1.3 - Referential Transparency, Appendix A.12; Gary Bernhardt, Functional Core, Imperative Shell"
     summary: >
       Keep decisions in pure functions that take values and return values.
       Push I/O (database, network, clock, files, randomness) to a thin
@@ -126,7 +126,7 @@ principles:
     name: command-query-separation
     category: design
     title: Command Query Separation
-    source: "Code That Fits in Your Head - API design; Bertrand Meyer"
+    source: "Code That Fits in Your Head, ch. 8.1.6 - Command Query Separation, Appendix A.6; Bertrand Meyer"
     summary: >
       A method either changes state (command, returns nothing) or answers
       a question (query, has no side effects). Never both.
@@ -144,7 +144,7 @@ principles:
     name: parse-dont-validate
     category: design
     title: Parse, don't validate
-    source: "Alexis King, Parse, don't validate; Code That Fits in Your Head - Encapsulation"
+    source: "Alexis King, Parse, don't validate; Code That Fits in Your Head, ch. 7.2.4 - Lost in Translation, 7.2.5 - Parse, Don't Validate, Appendix A.15"
     summary: >
       Turn raw input (strings, dicts, JSON) into well-typed domain objects
       at the boundary, once. Inside the system, work only with values that
@@ -164,7 +164,7 @@ principles:
     name: protect-invariants
     category: design
     title: Objects protect their invariants
-    source: "Code That Fits in Your Head - Encapsulation; Clean Code - Objects and Data Structures"
+    source: "Code That Fits in Your Head, ch. 5 - Encapsulation, 5.3 - Protection of Invariants; Clean Code - Objects and Data Structures"
     summary: >
       An object is always in a valid state. Its constructor and methods
       enforce the rules that must always hold, so callers cannot break them.
@@ -314,7 +314,7 @@ principles:
     name: explicit-dependencies
     category: architecture
     title: Explicit dependencies
-    source: "Code That Fits in Your Head; Clean Architecture"
+    source: "Code That Fits in Your Head, ch. 7.2.6 - Fractal Architecture, 4.3.8 - Configure Dependencies; Clean Architecture"
     summary: >
       Everything a class needs is passed in (constructor injection), not
       fetched from globals, singletons, service locators or environment
@@ -345,7 +345,7 @@ principles:
     name: thin-adapter-at-the-boundary
     category: architecture
     title: Thin adapter at the boundary
-    source: "Clean Architecture - Humble Object, Frameworks are details; Code That Fits in Your Head"
+    source: "Clean Architecture - Humble Object, Frameworks are details; Code That Fits in Your Head, ch. 4.3.4 - DTO and Domain Model"
     summary: >
       A function whose signature an external framework imposes (a callback
       stored in one of its tables or function pointers, an override of one
@@ -386,7 +386,7 @@ principles:
     name: small-verifiable-steps
     category: improvement
     title: Small, verifiable steps
-    source: "Refactoring - The Rhythm of Refactoring; Code That Fits in Your Head"
+    source: "Refactoring - The Rhythm of Refactoring; Code That Fits in Your Head, ch. 5.1.1 - The Transformation Priority Premise, Appendix A.26"
     summary: >
       Refactor through atomic micro-changes (rename a variable, extract a
       method, move a function) and run the tests after each one, so that
@@ -423,7 +423,7 @@ principles:
     name: rule-of-three
     category: improvement
     title: Rule of three
-    source: "Refactoring - The Rule of Three; Code That Fits in Your Head"
+    source: "Refactoring - The Rule of Three"
     summary: >
       Premature abstraction is as harmful as duplication. Tolerate a
       second similar piece of code; extract the abstraction at the third,
@@ -489,7 +489,7 @@ principles:
     name: tests-first-outside-in
     category: safety
     title: Tests first, outside-in
-    source: "Code That Fits in Your Head - Outside-in TDD"
+    source: "Code That Fits in Your Head, ch. 4.3 - Outside-in, 5.2.2 - Red Green Refactor, 11.2 - See Tests Fail, Appendix A.17"
     summary: >
       Start from a test of the observable behaviour at the boundary, then
       drive the inner design with smaller tests. Every behaviour change

@@ -6,7 +6,7 @@
 # the rules in rules/ that measure part of a principle.
 set: api-design
 title: API design principles
-version: 1.0.0
+version: 1.1.0
 source: >
   USES architectural standard for API design (2026), building on Robert C.
   Martin, Clean Code and Clean Architecture; Mark Seemann, Code That Fits
@@ -68,6 +68,7 @@ principles:
     name: meaningful-types
     category: api-structure
     title: Meaningful types
+    source: "Code That Fits in Your Head, ch. 8.1.5 - X Out Names, Appendix A.28"
     summary: >
       Types represent the concepts of the domain, so that the type system
       itself prevents wrong uses of the API.
@@ -88,6 +89,7 @@ principles:
     name: poka-yoke
     category: api-structure
     title: Poka-yoke - prevent errors
+    source: "Code That Fits in Your Head, ch. 8.1.2 - Poka-Yoke"
     measured_by: [CC-002]
     summary: >
       Design the API so that it is hard to use wrongly. Correctness must
@@ -125,6 +127,7 @@ principles:
     name: api-command-query-separation
     category: api-structure
     title: Command Query Separation
+    source: "Code That Fits in Your Head, ch. 8.1.6 - Command Query Separation, Appendix A.6; Bertrand Meyer"
     measured_by: [AD-002]
     summary: >
       A command changes state or produces an observable effect; a query
@@ -249,6 +252,7 @@ principles:
     name: stability-compatibility
     category: api-evolution
     title: Stability and compatibility
+    source: "Code That Fits in Your Head, ch. 10.3 - Versioning, 10.3.1 - Advance Warning, Appendix A.21"
     summary: >
       APIs are contracts between components and evolve with care. A change
       to an API considers every one of its users.
@@ -280,6 +284,7 @@ principles:
     name: code-first-documentation
     category: api-evolution
     title: Documentation and communication
+    source: "Code That Fits in Your Head, ch. 8.1.4 - Favour Well-Named Code over Comments, 8.1.7 - Hierarchy of Communication, Appendix A.13"
     measured_by: [CC-003, CC-004]
     summary: >
       The first documentation of an API is the code itself. In order of
