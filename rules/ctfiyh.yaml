@@ -1,9 +1,14 @@
 # Rules from "Code That Fits in Your Head" (Mark Seemann, 2021).
 # Guiding principle: code must fit in the reader's working memory,
-# which holds about seven "chunks" of information at a time.
+# which holds about seven "chunks" of information at a time (ch. 3.2.1,
+# 7.2.1). The book asks for explicit thresholds monitored automatically
+# (ch. 7.1.1): what matters is that a threshold exists and is applied
+# consistently. Thresholds taken from the book are marked "book"; the
+# ones derived from its rule of seven are marked "adaptation". The
+# practices that cannot be measured are in principles/ctfiyh.yaml.
 ruleset: ctfiyh
 title: Code That Fits in Your Head
-version: 1.2.0
+version: 1.3.0
 source: "Mark Seemann, Code That Fits in Your Head, Addison-Wesley 2021"
 rules:
   - id: CTF-001
@@ -14,10 +19,12 @@ rules:
     operator: "<="
     threshold: 7
     severity: error
-    source: "ch. 7.2 - The rule of seven"
+    source: "book: ch. 7.1.1 - Thresholds; 7.1.2 - Cyclomatic Complexity; 7.2.1 - Hex Flower; Appendix A.8"
     rationale: >
-      Every branch is a chunk to keep in mind. Beyond seven branches the
-      method no longer fits in working memory and must be decomposed.
+      Every pathway through a method is a chunk to keep in mind, and the
+      complexity is also the least number of test cases that cover the
+      method. Seven pathways still allow useful work and still fit in
+      working memory; beyond seven, decompose the method first.
 
   - id: CTF-002
     name: activated-objects
@@ -27,10 +34,11 @@ rules:
     operator: "<="
     threshold: 7
     severity: warning
-    source: "ch. 7.2.7 - Activated objects"
+    source: "adaptation: ch. 7.2.7 - Count the Variables; Appendix A.7"
     rationale: >
-      Parameters, local variables and fields used by a method are all
-      objects to remember. More than seven exceed working memory.
+      Parameters, local variables and class fields used by a method are
+      all objects to keep track of. The book counts them without a fixed
+      limit; seven applies its rule of seven to the count.
 
   - id: CTF-003
     name: method-length
@@ -40,10 +48,11 @@ rules:
     operator: "<="
     threshold: 24
     severity: error
-    source: "ch. 7.1.2 - The 80/24 rule"
+    source: "book: ch. 7.1.3 - The 80/24 Rule; Appendix A.2"
     rationale: >
-      A method should fit on a classic 80x24 terminal screen so that it
-      can be read in full without scrolling.
+      A method fits in a box of 80 x 24 characters, the size of an old
+      VT100 terminal, so that it can be read in full and shown next to
+      its test without scrolling.
 
   - id: CTF-004
     name: line-width-function
@@ -53,10 +62,11 @@ rules:
     operator: "<="
     threshold: 80
     severity: warning
-    source: "ch. 7.1.2 - The 80/24 rule"
+    source: "book: ch. 7.1.3 - The 80/24 Rule; Appendix A.2"
     rationale: >
-      Short lines avoid horizontal scrolling and allow two files to be
-      viewed side by side.
+      The width of the 80 x 24 box. It also stops a method from hiding
+      its length in wide lines, and lets two files be viewed side by
+      side.
 
   - id: CTF-005
     name: line-width-module
@@ -66,8 +76,10 @@ rules:
     operator: "<="
     threshold: 80
     severity: warning
-    source: "ch. 7.1.2 - The 80/24 rule"
-    rationale: Also applies to code outside methods (imports, constants, declarations).
+    source: "book: ch. 7.1.3 - The 80/24 Rule; Appendix A.2"
+    rationale: >
+      The width of the 80 x 24 box, applied also to code outside
+      methods (imports, constants, declarations).
 
   - id: CTF-006
     name: parameter-count
@@ -78,10 +90,12 @@ rules:
     threshold: 4
     severity: warning
     signature_rule: true
-    source: "ch. 7.2.7 - Activated objects; ch. 8 - Introduce Parameter Object"
+    source: "adaptation: ch. 7.2.7 - Count the Variables; Refactoring - Introduce Parameter Object"
     rationale: >
-      Parameters count as activated objects. Many parameters point to a
-      missing concept that should be gathered into an object.
+      Parameters count as variables of the method. The book's example
+      asks whether four parameters are too many once they meet the local
+      variables and fields; four is the limit here, and more go into a
+      Parameter Object.
       Does not apply to a function whose signature is imposed by an
       external framework and declared with external-signature.
 
@@ -93,10 +107,10 @@ rules:
     operator: "<="
     threshold: 3
     severity: warning
-    source: "ch. 7 - Arrow code and fractal architecture"
+    source: "adaptation: ch. 7.2.1 - Hex Flower; 7.2.2 - Cohesion (Guard Clauses)"
     rationale: >
-      Every nesting level adds context to remember. Guard clauses and
-      extracted methods keep code flat.
+      Every nesting level adds context to keep in mind while reading the
+      inner code. Guard clauses and extracted methods keep code flat.
 
   - id: CTF-008
     name: class-method-count
@@ -106,10 +120,10 @@ rules:
     operator: "<="
     threshold: 12
     severity: warning
-    source: "ch. 7.2.6 - Fractal architecture (adaptation)"
+    source: "adaptation: ch. 7.2.6 - Fractal Architecture"
     rationale: >
-      A class must also be understandable at a glance: few elements at
-      every zoom level.
+      At every zoom level the code fits in your head, a class included:
+      a reader sees its methods as a few chunks without opening them.
 
   - id: CTF-009
     name: class-weighted-complexity
@@ -119,7 +133,8 @@ rules:
     operator: "<="
     threshold: 49
     severity: warning
-    source: "ch. 7.2.6 - Fractal architecture (adaptation)"
+    source: "adaptation: ch. 7.2.6 - Fractal Architecture"
     rationale: >
-      Sum of the cyclomatic complexity of the methods. Seven methods of
+      Sum of the cyclomatic complexity of the methods. The book plots
+      every pathway of a class in one hex flower; seven methods of
       complexity seven is the most a class should ask a reader to hold.
