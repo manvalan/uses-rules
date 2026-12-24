@@ -284,6 +284,9 @@ rule is not invalidated overnight. The rule carries a `transition`:
   `threshold`, it keeps its level and the certifier reports it as
   `DEPRECATED`, with the date by which it must be fixed. Code that was
   below Gold gets no grace.
+- **A new rule** may carry a `transition` without `previous_threshold`:
+  the rule did not exist, so unchanged Gold code keeps its level and each
+  violation is reported as `DEPRECATED` until `until`.
 - **From `until`** (00:00 UTC of that day) the rule applies to every
   element: the deprecated ones fall below Gold and the build check fails
   until they are fixed or a person authorizes them.
