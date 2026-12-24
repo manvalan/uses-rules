@@ -1,7 +1,7 @@
 # Rules from Clean Code (Robert C. Martin) and widespread good practice.
 ruleset: clean-code
 title: Clean Code and good practice
-version: 1.4.0
+version: 1.5.0
 source: "Robert C. Martin, Clean Code, Prentice Hall 2008; Hunt and Thomas, The Pragmatic Programmer; PEP 8; PEP 257"
 rules:
   - id: CC-001
@@ -24,8 +24,13 @@ rules:
     threshold: 0
     severity: warning
     languages: [python, cpp]
+    signature_rule: true
     source: "Clean Code, ch. 3 - Flag Arguments"
-    rationale: A flag announces that the function does two things. Write two functions instead.
+    rationale: >
+      A flag announces that the function does two things. Write two
+      functions instead. It does not apply to a function whose signature
+      is imposed by an external framework and declared with
+      `external-signature`.
 
   - id: CC-003
     name: public-function-docstring

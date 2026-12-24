@@ -3,7 +3,7 @@
 # which holds about seven "chunks" of information at a time.
 ruleset: ctfiyh
 title: Code That Fits in Your Head
-version: 1.1.0
+version: 1.2.0
 source: "Mark Seemann, Code That Fits in Your Head, Addison-Wesley 2021"
 rules:
   - id: CTF-001
@@ -77,10 +77,13 @@ rules:
     operator: "<="
     threshold: 4
     severity: warning
+    signature_rule: true
     source: "ch. 7.2.7 - Activated objects; ch. 8 - Introduce Parameter Object"
     rationale: >
       Parameters count as activated objects. Many parameters point to a
-      missing concept that should be gathered into an object.
+      missing concept that should be gathered into an object. It does not
+      apply to a function whose signature is imposed by an external
+      framework and declared with `external-signature`.
 
   - id: CTF-007
     name: nesting-depth
