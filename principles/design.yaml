@@ -111,6 +111,7 @@ principles:
     category: design
     title: Functional core, imperative shell
     source: "Code That Fits in Your Head, ch. 13.1.3 - Referential Transparency, Appendix A.12; Gary Bernhardt, Functional Core, Imperative Shell"
+    measured_by: [CTF-010]
     summary: >
       Keep decisions in pure functions that take values and return values.
       Push I/O (database, network, clock, files, randomness) to a thin
@@ -127,6 +128,7 @@ principles:
     category: design
     title: Parse, don't validate
     source: "Alexis King, Parse, don't validate; Code That Fits in Your Head, ch. 7.2.4 - Lost in Translation, 7.2.5 - Parse, Don't Validate, Appendix A.15"
+    measured_by: [CTF-011]
     summary: >
       Turn raw input (strings, dicts, JSON) into well-typed domain objects
       at the boundary, once. Inside the system, work only with values that
@@ -235,6 +237,7 @@ principles:
     category: readability
     title: Tell, don't ask (Law of Demeter)
     source: "Clean Code - The Law of Demeter; The Pragmatic Programmer - Decoupling"
+    measured_by: [CTF-012]
     summary: >
       Ask an object to do the work instead of pulling its data out and
       deciding for it. Talk to direct collaborators, not to their parts.

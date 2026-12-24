@@ -8,7 +8,7 @@
 # practices that cannot be measured are in principles/ctfiyh.yaml.
 ruleset: ctfiyh
 title: Code That Fits in Your Head
-version: 2.0.0
+version: 2.1.0
 source: "Mark Seemann, Code That Fits in Your Head, Addison-Wesley 2021"
 rules:
   - id: CTF-001
@@ -146,3 +146,88 @@ rules:
       Sum of the cyclomatic complexity of the methods. The book plots
       every pathway of a class in one hex flower; seven methods of
       complexity seven is the most a class should ask a reader to hold.
+
+  # Rules added in version 2.1.0. They are new, so their transition has
+  # no previous threshold: elements certified Gold before them and
+  # unchanged since keep their level with a DEPRECATED notice until
+  # 1 March 2027.
+  - id: CTF-010
+    name: deterministic-queries
+    title: Queries do not read clocks or random sources
+    scope: function
+    metric: nondeterministic_queries
+    operator: "=="
+    threshold: 0
+    severity: warning
+    languages: [python, cpp]
+    transition:
+      until: "2027-03-01"
+      decided_by: Michele (2026-12-24)
+    source: "book: ch. 13.1.3 - Referential Transparency; Appendix A.12"
+    rationale: >
+      A query that reads the clock, a random generator or the user gives
+      a different answer on every call, so it cannot be tested, cached or
+      reasoned about by substitution. Read the value in the imperative
+      shell and pass it in. A function whose body is a single return is
+      the adapter that wraps the source and is not counted; commands
+      (no returned value) are not counted either.
+
+  - id: CTF-011
+    name: no-boolean-validators
+    title: Validators return a parsed value, not a bool
+    scope: function
+    metric: boolean_validator
+    operator: "=="
+    threshold: false
+    severity: warning
+    languages: [python, cpp]
+    transition:
+      until: "2027-03-01"
+      decided_by: Michele (2026-12-24)
+    source: "book: ch. 7.2.4 - Lost in Translation; 7.2.5 - Parse, Don't Validate; Appendix A.15"
+    rationale: >
+      A function named as a validator (validate, is_valid, isValid...)
+      that answers true or false throws away what it learned: the caller
+      keeps the raw input and checks it again later. Parse the input
+      into a type that cannot hold invalid data, and fail when it
+      cannot be parsed.
+
+  - id: CTF-012
+    name: no-feature-envy
+    title: A method uses its own object more than another one
+    scope: function
+    metric: feature_envy
+    operator: "=="
+    threshold: false
+    severity: info
+    languages: [python]
+    transition:
+      until: "2027-03-01"
+      decided_by: Michele (2026-12-24)
+    source: "adaptation: ch. 7.2.3; Martin Fowler, Refactoring - Feature Envy"
+    rationale: >
+      A method that uses at least three distinct attributes or methods
+      of one parameter, and more of them than of self, wants to live in
+      that parameter's class. Move the behaviour next to the data. The
+      heuristic also flags functions that read plain data objects, so it
+      is only informative. Class methods (factories) are not measured.
+
+  - id: CTF-013
+    name: test-arrange-act-assert
+    title: Tests have at most three phases (Arrange Act Assert)
+    scope: function
+    metric: test_phase_count
+    operator: "<="
+    threshold: 3
+    severity: warning
+    languages: [python]
+    transition:
+      until: "2027-03-01"
+      decided_by: Michele (2026-12-24)
+    source: "book: ch. 4.2.2 - Arrange Act Assert; Appendix A.3"
+    rationale: >
+      Blank lines separate the arrange, act and assert phases of a test
+      and nothing else, so a test has at most three blank-line separated
+      blocks. Measured on functions named test* in test files (test_*.py,
+      *_test.py, or under a test or tests folder), for projects that
+      certify their tests.
