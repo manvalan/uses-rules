@@ -16,7 +16,7 @@ discussed in code review and versioned like code.
 | `rules/api-design.yaml` | Four measured rules from the API design standard: swallowed errors, command/query mixing, global state, generic names |
 | `principles/api-design.yaml` | 15 API design principles (API-001 to API-015) with the mandatory pre-approval review of every new or changed API |
 | `principles/ctfiyh.yaml` | 16 practices from *Code That Fits in Your Head* (CTP-001 to CTP-016) that no rule or other principle covers |
-| `principles/design.yaml` | 28 design principles from The Pragmatic Programmer, Clean Code, Clean Architecture, Refactoring, Working Effectively with Legacy Code and Code That Fits in Your Head |
+| `principles/design.yaml` | 26 design principles from The Pragmatic Programmer, Clean Code, Clean Architecture, Refactoring, Working Effectively with Legacy Code and Code That Fits in Your Head |
 | `certification.yaml` | Scoring and stamp levels (Gold, Silver, Bronze) |
 | `schema/*.schema.json` | JSON schemas for rulesets and principles, also useful for editor completion |
 | `scripts/validate.py` | Ruleset checker, run in CI on every push |
@@ -141,6 +141,11 @@ followed. `measured_by` names the rules that measure part of a
 principle. `uses-certifier guide` prints them with summary, how to apply
 them and examples.
 
+Command Query Separation and explicit dependencies are not repeated
+here: they are API-006 and API-009 in `principles/api-design.yaml`, and
+apply to every method, not only to public APIs (DP-007 and DP-018 were
+removed in version 3.0.0 to keep one copy of each principle).
+
 **Design and structure**
 
 | Id | Principle | Measured by | Check question |
@@ -151,7 +156,6 @@ them and examples.
 | DP-004 | Tracer bullets and walking skeleton | - | Does the feature I am building already run end to end, even if it does very little? |
 | DP-005 | Fractal architecture | CTF-008, CTF-009 | Can someone understand each level I touched without reading the level below? |
 | DP-006 | Functional core, imperative shell | - | Does any business decision in my code also perform I/O? |
-| DP-007 | Command Query Separation | - | Does any method I wrote both change state and return a value? |
 | DP-008 | Parse, don't validate | - | Does my core logic receive raw strings or dicts that it has to check again? |
 | DP-009 | Objects protect their invariants | - | Can a caller put one of my objects into an invalid state? |
 
@@ -172,7 +176,6 @@ them and examples.
 |---|---|---|---|
 | DP-016 | Single responsibility | CC-007, CC-008 | Is there more than one reason for the classes I changed to change? |
 | DP-017 | Dependencies point inward | - | Does any domain module I touched import infrastructure or framework code? |
-| DP-018 | Explicit dependencies | - | Does my code reach for a global, a singleton or the environment instead of receiving it? |
 | DP-019 | Composition over inheritance | - | Did I add a subclass where passing a collaborator would do? |
 | DP-028 | Thin adapter at the boundary | - | Does every function with an imposed signature that I wrote only translate and delegate? |
 
@@ -233,7 +236,7 @@ applies the book's rule of seven where the book sets no number.
 | A.3 | Arrange Act Assert | 4.2.2, 4.3.3 | CTP-007 |
 | A.4 | Bisection | 12.3 | CTP-011 |
 | A.5 | Checklist for a new code base | 2.2 | CTP-001 |
-| A.6 | Command Query Separation | 8.1.6 | DP-007, API-006, AD-002 |
+| A.6 | Command Query Separation | 8.1.6 | API-006, AD-002 |
 | A.7 | Count the variables | 7.2.7 | CTF-002, CTF-006 |
 | A.8 | Cyclomatic complexity | 7.1.2 | CTF-001, CTF-009 |
 | A.9 | Decorators for cross-cutting concerns | 13.2 | CTP-005 |
@@ -259,7 +262,7 @@ applies the book's rule of seven where the book sets no number.
 
 Other heuristics of the book are covered as well: fractal architecture
 (7.2.6) by DP-005 with CTF-008 and CTF-009, protection of invariants (5.3)
-by DP-009, explicit dependencies (7.2.6) by DP-018, poka-yoke (8.1.2) by
+by DP-009, explicit dependencies (7.2.6) by API-009, poka-yoke (8.1.2) by
 API-004, the walking skeleton (4.2) by DP-004 and the DTO at the boundary
 (4.3.4) by DP-028.
 
