@@ -131,6 +131,10 @@
         "enabled": {
           "type": "boolean"
         },
+        "signature_rule": {
+          "type": "boolean",
+          "description": "The rule measures only the signature of a function. It is waived for functions whose signature an external framework imposes, declared with uses-cert: external-signature[...]."
+        },
         "source": {
           "type": "string"
         },

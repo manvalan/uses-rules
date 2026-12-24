@@ -89,6 +89,39 @@ sees fit (`astro_coefficients.hpp`, `limits.py`).
 Both rules are errors: a single magic number leaves the element
 uncertified.
 
+### Signatures imposed by external frameworks
+
+The signature rules (`signature_rule: true`: CTF-006 and CC-002) apply to
+the functions whose signature we decide. A function that an external
+framework calls through a type of its own (a callback stored in the
+framework's table or function pointer, an override of a virtual method of
+an external class) must have exactly the signature the framework decides.
+It is declared with a marker on its definition line or in the comment
+block right above it:
+
+```cpp
+// uses-cert: external-signature[esp_blockdev_ops_t::read] ESP-IDF 6.1
+static esp_err_t readOp(void *ctx, uint8_t *dst, size_t dst_size,
+                        uint64_t offset, size_t len);
+```
+
+- The brackets name the external type or method that imposes the
+  signature; the text after them names the framework. A marker without
+  both is refused and the source is not certified.
+- It is not a suppression: it waives only the signature rules, for that
+  function. Every other rule still applies, and the imposed parameters
+  still count as activated objects.
+- The certificate lists every declared function in its
+  `external_signatures` section (file, function, external type,
+  framework, waived rules), and `certify` prints them, so they stay
+  counted and visible at every release.
+- The function must be a thin adapter (DP-028): it gathers the parameters
+  into a type of ours and delegates to a function of ours. Using the
+  marker on a function whose signature is ours is an abuse to reject in
+  review; agents list every marker they add in their report.
+- Calling a framework function with many arguments is not defining one:
+  it needs no marker.
+
 ## Design principles
 
 The rules above are measured by the certifier. The principles in
@@ -132,6 +165,7 @@ them and examples.
 | DP-017 | Dependencies point inward | - | Does any domain module I touched import infrastructure or framework code? |
 | DP-018 | Explicit dependencies | - | Does my code reach for a global, a singleton or the environment instead of receiving it? |
 | DP-019 | Composition over inheritance | - | Did I add a subclass where passing a collaborator would do? |
+| DP-028 | Thin adapter at the boundaries | - | Does every function with an imposed signature that I wrote only translate and delegate? |
 
 **Continuous improvement**
 
@@ -165,6 +199,8 @@ them and examples.
   applies_to: all                 # all (default) | public
   languages: [python]             # optional: restrict to some languages
   enabled: true                   # optional
+  signature_rule: false           # optional: true when the rule measures
+                                  # only the function signature
   source: "ch. 7.2 - The rule of seven"
   rationale: Why the rule exists.
 ```

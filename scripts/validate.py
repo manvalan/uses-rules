@@ -21,6 +21,9 @@ def rule_errors(rule):
     for key in ("scope", "metric", "operator", "severity", "applies_to"):
         if key in rule and rule[key] not in props[key]["enum"]:
             errors.append(f"invalid {key}: {rule[key]!r}")
+    for key in ("enabled", "signature_rule"):
+        if key in rule and not isinstance(rule[key], bool):
+            errors.append(f"invalid {key}: {rule[key]!r} (true or false)")
     return errors
 
 
