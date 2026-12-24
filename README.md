@@ -15,7 +15,7 @@ discussed in code review and versioned like code.
 | `rules/clean-code.yaml` | Rules from *Clean Code* (Robert C. Martin), PEP 8 and PEP 257 |
 | `rules/api-design.yaml` | Four measured rules from the API design standard: swallowed errors, command/query mixing, global state, generic names |
 | `principles/api-design.yaml` | 15 API design principles (API-001 to API-015) with the mandatory pre-approval review of every new or changed API |
-| `principles/design.yaml` | 27 design principles from The Pragmatic Programmer, Clean Code, Clean Architecture, Refactoring, Working Effectively with Legacy Code and Code That Fits in Your Head |
+| `principles/design.yaml` | 28 design principles from The Pragmatic Programmer, Clean Code, Clean Architecture, Refactoring, Working Effectively with Legacy Code and Code That Fits in Your Head |
 | `certification.yaml` | Scoring and stamp levels (Gold, Silver, Bronze) |
 | `schema/*.schema.json` | JSON schemas for rulesets and principles, also useful for editor completion |
 | `scripts/validate.py` | Ruleset checker, run in CI on every push |
@@ -89,6 +89,47 @@ sees fit (`astro_coefficients.hpp`, `limits.py`).
 Both rules are errors: a single magic number leaves the element
 uncertified.
 
+### Signatures imposed by external frameworks
+
+The signature rules apply to the functions whose signature we decide.
+A function that an external framework calls through a type of its own
+(a callback stored in one of its tables or function pointers, or an
+override of a virtual method of an external class) must have exactly
+the signature the framework decided, so it cannot meet them without
+dropping the framework.
+
+- Signature rules are marked `signature_rule: true`: today CTF-006
+  (at most 4 parameters), CC-001 (preferably at most 3) and CC-002 (no
+  boolean parameters). Every future rule that measures only the
+  signature gets the same mark.
+- A function with an imposed signature is declared with a marker on its
+  definition line or in the comment block right above it:
+
+  ```cpp
+  // uses-cert: external-signature[esp_blockdev_ops_t::read] ESP-IDF 6.1
+  static esp_err_t readOp(esp_blockdev_handle_t dev, uint8_t *dst,
+                          size_t dst_size, uint64_t src_addr,
+                          size_t data_read_len)
+  ```
+
+  Between the brackets goes the external type or method that imposes
+  the signature, after them the framework. A marker without both is
+  rejected and the file is not certified.
+- The marker is not a generic suppression: it switches off only the
+  rules with `signature_rule: true`, for that function. Every other rule
+  still applies (length, complexity, nesting, activated objects, where
+  the imposed parameters count, line width, magic numbers, comments).
+- The certificate lists every declared function in a section of its
+  own, `external_signatures` (file, function, external type, framework),
+  and `uses-certifier certify --verbose` prints them, so they stay
+  counted and visible at every release.
+- The function stays a thin adapter (DP-028): it gathers the parameters
+  into a type of ours and hands the work to a function of ours, which
+  follows every rule.
+- Using the marker on a function whose signature is ours is an abuse to
+  reject in review. Calling a framework with many arguments is not
+  defining a function with an imposed signature and needs nothing.
+
 ## Design principles
 
 The rules above are measured by the certifier. The principles in
@@ -132,6 +173,7 @@ them and examples.
 | DP-017 | Dependencies point inward | - | Does any domain module I touched import infrastructure or framework code? |
 | DP-018 | Explicit dependencies | - | Does my code reach for a global, a singleton or the environment instead of receiving it? |
 | DP-019 | Composition over inheritance | - | Did I add a subclass where passing a collaborator would do? |
+| DP-028 | Thin adapter at the boundary | - | Does every function with an imposed signature that I wrote only translate and delegate? |
 
 **Continuous improvement**
 
@@ -165,6 +207,7 @@ them and examples.
   applies_to: all                 # all (default) | public
   languages: [python]             # optional: restrict to some languages
   enabled: true                   # optional
+  signature_rule: true            # optional: measures only the signature
   source: "ch. 7.2 - The rule of seven"
   rationale: Why the rule exists.
 ```
